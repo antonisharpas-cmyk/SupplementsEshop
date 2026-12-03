@@ -15,6 +15,7 @@ import type { Metadata } from 'next'
 import { connection } from 'next/server'
 import { BRAND } from '@/config/brand'
 import { LiveRefresh } from '@/components/LiveRefresh'
+import { ScrollHints } from '@/components/admin/ScrollHints'
 import { canSeeFinance, guardAdmin } from '@/lib/admin'
 import { assertSchemaReady } from '@/db/ready'
 import { inboxCounts } from '@/lib/support'
@@ -102,6 +103,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           signOut={<SignOutButton locale="en" />}
         />
         <LiveRefresh everySeconds={60} afterAwaySeconds={0} />
+        <ScrollHints />
         <main className="min-w-0 px-5 py-8 sm:px-8 lg:ml-64 lg:px-10 lg:py-10 print:m-0 print:p-0">
           <div className="mx-auto max-w-[96rem]">{children}</div>
         </main>

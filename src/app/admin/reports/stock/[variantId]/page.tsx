@@ -2,6 +2,7 @@
    purchase or wholesale sale behind each line. */
 
 import Link from 'next/link'
+import { PagedRowsTable } from '@/components/admin/Paged'
 import { notFound } from 'next/navigation'
 import { canSeeFinance, guardAdmin } from '@/lib/admin'
 import { stockByPurchase } from '@/lib/stock-by-purchase'
@@ -41,7 +42,9 @@ export default async function StockTraceOnePage({ params, searchParams }: { para
       {t.summary && (
         <div className="mb-6 rounded-2xl border border-line bg-paper p-5">
           <h2 className="mb-4 text-sm font-semibold">Where the units went</h2>
-          <SegmentedBar parts={destinations(t.summary.values, t.summary.onShelf).map((d, i) => ({ ...d, color: d.key === 'shelf' ? REMAINDER : CHART_SERIES[i] }))} />
+          <SegmentedBar
+            parts={destinations(t.summary.values, t.summary.onShelf).map((d, i) => ({ ...d, color: d.key === 'shelf' ? REMAINDER : CHART_SERIES[i] }))}
+          />
         </div>
       )}
 
@@ -59,7 +62,10 @@ export default async function StockTraceOnePage({ params, searchParams }: { para
           {t.summary.unexplained ? (
             <div className="rounded-2xl border border-accent/50 p-4">
               <p className="text-xs text-muted">Not explained</p>
-              <p className="mt-1 text-xl font-semibold tabular-nums text-accent">{t.summary.unexplained > 0 ? '+' : ''}{t.summary.unexplained}</p>
+              <p className="mt-1 text-xl font-semibold tabular-nums text-accent">
+                {t.summary.unexplained > 0 ? '+' : ''}
+                {t.summary.unexplained}
+              </p>
             </div>
           ) : null}
           <div className="rounded-2xl border border-line bg-paper p-4">
@@ -120,44 +126,52 @@ export default async function StockTraceOnePage({ params, searchParams }: { para
       {t.lines.length === 0 ? (
         <Empty>Nothing moved in this period.</Empty>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-line bg-paper">
-          <table className="w-full min-w-[40rem] text-sm">
-            <thead>
+        <PagedRowsTable
+          key={JSON.stringify(period)}
+          tableClassName="w-full min-w-[40rem] text-sm"
+          bodyClassName="divide-y divide-[var(--color-line)]"
+          head={
+            <>
               <tr className="border-b border-line text-left">
                 <th className="label px-4 py-3 text-muted">Date</th>
                 <th className="label px-4 py-3 text-muted">What</th>
                 <th className="label px-4 py-3 text-right text-muted">Units</th>
                 <th className="label px-4 py-3 text-muted">Order, purchase or note</th>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--color-line)]">
-              {t.lines.map((l, i) => (
-                <tr key={i} className={l.undone ? 'text-muted line-through' : ''}>
-                  <td className="px-4 py-3 whitespace-nowrap">{when(l.at)}</td>
-                  <td className="px-4 py-3">
-                    {l.label}
-                    {l.undone && <span className="ml-2 text-[10px] font-semibold uppercase">Undone</span>}
-                  </td>
-                  <td className={`px-4 py-3 text-right font-medium tabular-nums ${l.units < 0 ? 'text-sale' : 'text-ok'}`}>
-                    {l.units > 0 ? '+' : ''}
-                    {l.units}
-                  </td>
-                  <td className="px-4 py-3 text-xs">
-                    {l.ref && (
-                      <Link
-                        href={l.ref.type === 'order' ? `/admin/orders/${l.ref.id}` : l.ref.type === 'purchase' ? `/admin/purchases/${l.ref.id}` : `/admin/wholesale/${l.ref.id}`}
-                        className="mr-2 font-mono text-heading underline-offset-4 hover:underline"
-                      >
-                        {l.ref.label}
-                      </Link>
-                    )}
-                    <span className="text-muted">{l.note}</span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            </>
+          }
+        >
+          {t.lines.map((l, i) => (
+            <tr key={i} className={l.undone ? 'text-muted line-through' : ''}>
+              <td className="px-4 py-3 whitespace-nowrap">{when(l.at)}</td>
+              <td className="px-4 py-3">
+                {l.label}
+                {l.undone && <span className="ml-2 text-[10px] font-semibold uppercase">Undone</span>}
+              </td>
+              <td className={`px-4 py-3 text-right font-medium tabular-nums ${l.units < 0 ? 'text-sale' : 'text-ok'}`}>
+                {l.units > 0 ? '+' : ''}
+                {l.units}
+              </td>
+              <td className="px-4 py-3 text-xs">
+                {l.ref && (
+                  <Link
+                    href={
+                      l.ref.type === 'order'
+                        ? `/admin/orders/${l.ref.id}`
+                        : l.ref.type === 'purchase'
+                          ? `/admin/purchases/${l.ref.id}`
+                          : `/admin/wholesale/${l.ref.id}`
+                    }
+                    className="mr-2 font-mono text-heading underline-offset-4 hover:underline"
+                  >
+                    {l.ref.label}
+                  </Link>
+                )}
+                <span className="text-muted">{l.note}</span>
+              </td>
+            </tr>
+          ))}
+        </PagedRowsTable>
       )}
     </>
   )

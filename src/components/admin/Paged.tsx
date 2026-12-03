@@ -133,3 +133,41 @@ export function PagedTable({
     </>
   )
 }
+
+/** Report tables: 20 at a time. */
+export const REPORT_PAGE_SIZE = 20
+
+/** A report table with its own head and foot, 20 items at a time. Each child
+ *  is one item: a row, or a fragment of rows that belong together (one
+ *  product and its purchases), so a group is never split over two pages.
+ *  Give it a `key` that changes with the sort and filters to go back to page 1. */
+export function PagedRowsTable({
+  head,
+  foot,
+  children,
+  size = REPORT_PAGE_SIZE,
+  tableClassName = 'w-full text-sm',
+  bodyClassName = 'divide-y divide-[var(--color-line)]',
+}: {
+  head: ReactNode
+  foot?: ReactNode
+  children: ReactNode
+  size?: number
+  tableClassName?: string
+  bodyClassName?: string
+}) {
+  const items = Children.toArray(children)
+  const { page, pages, setPage } = usePage(items.length, size)
+  return (
+    <>
+      <div className="overflow-x-auto rounded-2xl border border-line bg-paper">
+        <table className={tableClassName}>
+          <thead>{head}</thead>
+          <tbody className={bodyClassName}>{items.slice((page - 1) * size, page * size)}</tbody>
+          {foot && <tfoot>{foot}</tfoot>}
+        </table>
+      </div>
+      <PageButtons page={page} pages={pages} total={items.length} size={size} onPage={setPage} />
+    </>
+  )
+}

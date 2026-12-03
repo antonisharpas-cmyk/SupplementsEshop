@@ -435,3 +435,15 @@
     animation: none !important;
   }
 }
+
+/* Wide admin tables: a faded right edge while there are more columns to the
+   right (components/admin/ScrollHints.tsx sets this). No fade on the left,
+   where tables keep the product name. */
+.overflow-x-auto[data-more-right] {
+  mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+}
+@media print {
+  .overflow-x-auto[data-more-right] {
+    mask-image: none;
+  }
+}

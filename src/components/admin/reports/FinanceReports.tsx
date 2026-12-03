@@ -14,6 +14,8 @@ import { formatMoney } from '@/lib/pricing'
 import { Stat } from '@/components/admin/ui'
 import { BooksControl } from '@/components/admin/finance/BooksControl'
 import { thisMonth } from '@/components/admin/finance/MonthNav'
+import { readSort, sortBy } from '@/lib/sort'
+import { SortTh } from '@/components/admin/SortTh'
 import { CONTEXT, ColumnChart, GOLD, HBarChart, LOSS, LineChart } from '@/components/admin/charts'
 
 export type SP = Record<string, string | string[] | undefined>
@@ -90,7 +92,54 @@ export async function FinanceReports({ sp, part }: { sp: SP; part: FinancePart }
     c.units += r.units
     cats.set(r.category, c)
   }
-  const spendRows = [...new Set(spend.map((s) => `${s.group}|${s.category}`))].sort()
+  const spendTotal = (key: string) => {
+    const [group, category] = key.split('|')
+    return spend.filter((x) => x.group === group && x.category === category).reduce((n, x) => n + x.cents, 0)
+  }
+
+  /* Sorting by clicking a column name (lib/sort.ts), per report. */
+  const SORTS = {
+    margins: { keys: ['category', 'units', 'sales', 'cost', 'profit', 'margin'], fallback: { key: 'sales', dir: 'desc' } },
+    vat: { keys: ['month', 'output', 'input', 'reverse', 'payable'], fallback: { key: 'month', dir: 'asc' } },
+    spending: { keys: ['category', 'total'], fallback: { key: 'category', dir: 'asc' } },
+  } as const
+  const sortCfg = part in SORTS ? SORTS[part as keyof typeof SORTS] : null
+  const sort = sortCfg ? readSort<string>(sp, sortCfg.keys, sortCfg.fallback) : { key: '', dir: 'asc' as const }
+  const sortKeep = Object.fromEntries(Object.entries(sp).filter((e): e is [string, string] => typeof e[1] === 'string' && e[0] !== 'sort' && e[0] !== 'dir'))
+  const th = (k: string, label: string, align: 'left' | 'right' = 'right', first: 'asc' | 'desc' = 'desc', title?: string) => (
+    <SortTh k={k} label={label} sort={sort} path={path} params={sortKeep} align={align} first={first} title={title} className="px-4 py-3 font-medium" />
+  )
+
+  const spendRows = sortBy(
+    [...new Set(spend.map((s) => `${s.group}|${s.category}`))].sort(),
+    (key) => (sort.key === 'total' ? spendTotal(key) : key),
+    part === 'spending' ? sort.dir : 'asc',
+  )
+  const marginRows = sortBy(
+    [...cats.entries()],
+    ([c, v]) => {
+      switch (part === 'margins' ? sort.key : 'sales') {
+        case 'category':
+          return c
+        case 'units':
+          return v.units
+        case 'cost':
+          return v.cost
+        case 'profit':
+          return v.sales - v.cost
+        case 'margin':
+          return v.sales > 0 ? (v.sales - v.cost) / v.sales : null
+        default:
+          return v.sales
+      }
+    },
+    part === 'margins' ? sort.dir : 'desc',
+  )
+  const vatRows = sortBy(
+    vat,
+    (v) => ({ month: v.month, output: v.outputCents, input: v.inputCents, reverse: v.reverseChargeCents, payable: v.payableCents })[sort.key as 'month'] ?? v.month,
+    part === 'vat' ? sort.dir : 'asc',
+  )
 
   const P = (
     rows: {
@@ -119,13 +168,17 @@ export async function FinanceReports({ sp, part }: { sp: SP; part: FinancePart }
   const head = (
     <thead>
       <tr className="border-b border-line text-[11px] uppercase tracking-wider text-muted">
-        <th className="sticky left-0 bg-paper px-4 py-3 text-left font-medium" />
+        {part === 'spending' ? (
+          <SortTh k="category" label="Category" sort={sort} path={path} params={sortKeep} align="left" first="asc" className="sticky left-0 bg-paper px-4 py-3 font-medium" />
+        ) : (
+          <th className="sticky left-0 bg-paper px-4 py-3 text-left font-medium" />
+        )}
         {months.map((k) => (
           <th key={k} className="px-3 py-3 text-right font-medium whitespace-nowrap">
             {short(k)}
           </th>
         ))}
-        <th className="px-4 py-3 text-right font-medium">Total</th>
+        {part === 'spending' ? th('total', 'Total') : <th className="px-4 py-3 text-right font-medium">Total</th>}
       </tr>
     </thead>
   )
@@ -284,18 +337,16 @@ export async function FinanceReports({ sp, part }: { sp: SP; part: FinancePart }
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-line text-[11px] uppercase tracking-wider text-muted">
-                        <th className="px-4 py-3 text-left font-medium">Category</th>
-                        <th className="px-4 py-3 text-right font-medium">Units</th>
-                        <th className="px-4 py-3 text-right font-medium">Sales</th>
-                        <th className="px-4 py-3 text-right font-medium">Cost</th>
-                        <th className="px-4 py-3 text-right font-medium">Profit</th>
-                        <th className="px-4 py-3 text-right font-medium">Margin</th>
+                        {th('category', 'Category', 'left', 'asc')}
+                        {th('units', 'Units')}
+                        {th('sales', 'Sales')}
+                        {th('cost', 'Cost')}
+                        {th('profit', 'Profit')}
+                        {th('margin', 'Margin')}
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[var(--color-line)]">
-                      {[...cats.entries()]
-                        .sort((a, b) => b[1].sales - a[1].sales)
-                        .map(([c, v]) => (
+                      {marginRows.map(([c, v]) => (
                           <tr key={c}>
                             <td className="px-4 py-2">{c}</td>
                             <td className="px-4 py-2 text-right tabular-nums">{v.units}</td>
@@ -336,17 +387,15 @@ export async function FinanceReports({ sp, part }: { sp: SP; part: FinancePart }
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-line text-[11px] uppercase tracking-wider text-muted">
-                        <th className="px-4 py-3 text-left font-medium">Month</th>
-                        <th className="px-4 py-3 text-right font-medium">On sales</th>
-                        <th className="px-4 py-3 text-right font-medium">To reclaim</th>
-                        <th className="px-4 py-3 text-right font-medium" title="EU reverse charge: due and reclaimed at once">
-                          Reverse charge
-                        </th>
-                        <th className="px-4 py-3 text-right font-medium">Payable</th>
+                        {th('month', 'Month', 'left', 'asc')}
+                        {th('output', 'On sales')}
+                        {th('input', 'To reclaim')}
+                        {th('reverse', 'Reverse charge', 'right', 'desc', 'EU reverse charge: due and reclaimed at once')}
+                        {th('payable', 'Payable')}
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[var(--color-line)]">
-                      {vat.map((v) => (
+                      {vatRows.map((v) => (
                         <tr key={v.month}>
                           <td className="px-4 py-2">{short(v.month)}</td>
                           <td className="px-4 py-2 text-right tabular-nums">{m(v.outputCents)}</td>

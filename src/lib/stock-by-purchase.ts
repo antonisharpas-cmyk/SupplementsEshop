@@ -18,6 +18,7 @@
 import { inArray, sql } from 'drizzle-orm'
 import { db } from '@/db'
 import { purchaseLines } from '@/db/schema'
+import { sortBy, type Sort } from '@/lib/sort'
 
 export type Batch = {
   lineId: string
@@ -208,4 +209,38 @@ export async function purchaseStockReport(f: ReportFilter) {
   const units = rows.reduce((n, r) => n + r.left, 0)
   const value = rows.reduce((n, r) => n + r.left * (r.batch?.unitCostCents ?? 0), 0)
   return { rows, options, totals: { units, valueCents: Math.round(value), purchases: new Set(rows.map((r) => r.batch?.purchaseId).filter(Boolean)).size } }
+}
+
+/* --------------------------------------------------------------- sorting -- */
+
+export const PURCHASE_SORT_KEYS = ['product', 'purchase', 'supplier', 'invoice', 'received', 'cost', 'bought', 'left', 'value'] as const
+export type PurchaseSortKey = (typeof PURCHASE_SORT_KEYS)[number]
+/* Product first, then each product's purchases oldest first: the report's own order. */
+export const PURCHASE_SORT_DEFAULT = { key: 'product', dir: 'asc' } as const
+
+export function sortPurchaseRows(rows: ReportRow[], s: Sort<PurchaseSortKey>): ReportRow[] {
+  const value = (r: ReportRow): string | number | null => {
+    const b = r.batch
+    switch (s.key) {
+      case 'product':
+        return `${r.product} ${r.flavour} ${r.size}`
+      case 'purchase':
+        return b?.number ?? null
+      case 'supplier':
+        return b?.supplierName ?? null
+      case 'invoice':
+        return b?.supplierInvoiceNo ?? null
+      case 'received':
+        return b ? b.receivedAt.getTime() : null
+      case 'cost':
+        return b?.unitCostCents ?? null
+      case 'bought':
+        return b?.bought ?? null
+      case 'left':
+        return r.left
+      case 'value':
+        return b?.unitCostCents ? r.left * b.unitCostCents : null
+    }
+  }
+  return sortBy(rows, value, s.dir)
 }

@@ -15,6 +15,7 @@
 import { sql } from 'drizzle-orm'
 import { db } from '@/db'
 import { MOVEMENT_KINDS, type MovementKind } from '@/lib/stock'
+import { sortBy, type Sort } from '@/lib/sort'
 
 export type Period = { from?: string | null; to?: string | null }
 
@@ -186,4 +187,20 @@ export function destinations(values: Record<TraceKey, number>, onShelf: number) 
     { key: 'lost', label: 'Damaged, expired or lost', value: out('lost') },
     { key: 'shelf', label: 'On the shelf now', value: Math.max(0, onShelf) },
   ]
+}
+
+/* --------------------------------------------------------------- sorting -- */
+
+export const TRACE_SORT_KEYS = ['product', 'shelf', 'unexplained', ...TRACE_COLUMNS.map((c) => c.key)] as const
+export type TraceSortKey = (typeof TRACE_SORT_KEYS)[number]
+export const TRACE_SORT_DEFAULT = { key: 'product', dir: 'asc' } as const
+
+const traceName = (r: TraceRow) => [r.product.en ?? Object.values(r.product)[0] ?? '', r.flavour?.en ?? '', r.size].join(' ')
+
+export function sortTrace(rows: TraceRow[], s: Sort<TraceSortKey>): TraceRow[] {
+  return sortBy(
+    rows,
+    (r) => (s.key === 'product' ? traceName(r) : s.key === 'shelf' ? r.onShelf : s.key === 'unexplained' ? (r.unexplained ?? 0) : r.values[s.key]),
+    s.dir,
+  )
 }

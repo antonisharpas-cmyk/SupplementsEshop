@@ -5,9 +5,12 @@
  * ========================================================================== */
 
 import Link from 'next/link'
+import { PagedRowsTable } from '@/components/admin/Paged'
 import { guardAdmin } from '@/lib/admin'
 import { readPeriod } from '@/lib/period'
-import { TRACE_COLUMNS, destinations, traceAll } from '@/lib/stock-trace'
+import { TRACE_COLUMNS, TRACE_SORT_DEFAULT, TRACE_SORT_KEYS, destinations, sortTrace, traceAll } from '@/lib/stock-trace'
+import { readSort, sortParams } from '@/lib/sort'
+import { SortTh } from '@/components/admin/SortTh'
 import { CHART_SERIES, REMAINDER, SegmentedBar } from '@/components/admin/charts'
 import { PeriodFilter } from '@/components/PeriodFilter'
 import { Empty, PageHead, btn, input } from '@/components/admin/ui'
@@ -23,12 +26,38 @@ export default async function StockTracePage({ searchParams }: { searchParams: P
   const sp = await searchParams
   const period = readPeriod(sp, 'all')
   const q = typeof sp.q === 'string' ? sp.q.slice(0, 80) : ''
-  const rows = await traceAll(period, { q })
+  const sort = readSort(sp, TRACE_SORT_KEYS, TRACE_SORT_DEFAULT)
+  const rows = sortTrace(await traceAll(period, { q }), sort)
   const allTime = period.key === 'all'
-  const keep: Record<string, string> = q ? { q } : {}
+  const keep: Record<string, string> = { ...(q ? { q } : {}), ...sortParams(sort, TRACE_SORT_DEFAULT) }
+  /* What the column names keep when sorting: the search and the dates. */
+  const sortKeep: Record<string, string> = {
+    ...(q ? { q } : {}),
+    ...(period.key === 'custom'
+      ? { ...(period.from ? { from: period.from } : {}), ...(period.to ? { to: period.to } : {}) }
+      : period.key === 'all'
+        ? {}
+        : { period: period.key }),
+  }
+  const th = (k: string, label: string, opts: { align?: 'left' | 'right'; first?: 'asc' | 'desc'; className?: string } = {}) => (
+    <SortTh
+      k={k}
+      label={label}
+      sort={sort}
+      path="/admin/reports/stock"
+      params={sortKeep}
+      className={`label px-3 py-3 text-muted ${opts.className ?? ''}`}
+      align={opts.align}
+      first={opts.first}
+    />
+  )
   /* The period, carried to each product's page. */
   const periodQs = new URLSearchParams(
-    period.key === 'custom' ? { ...(period.from ? { from: period.from } : {}), ...(period.to ? { to: period.to } : {}) } : period.key === 'all' ? {} : { period: period.key },
+    period.key === 'custom'
+      ? { ...(period.from ? { from: period.from } : {}), ...(period.to ? { to: period.to } : {}) }
+      : period.key === 'all'
+        ? {}
+        : { period: period.key },
   ).toString()
   const exportQs = new URLSearchParams({ ...keep, ...(period.from ? { from: period.from } : {}), ...(period.to ? { to: period.to } : {}) })
   const totals = Object.fromEntries(TRACE_COLUMNS.map((c) => [c.key, rows.reduce((s, r) => s + r.values[c.key], 0)]))
@@ -57,72 +86,89 @@ export default async function StockTracePage({ searchParams }: { searchParams: P
         {period.key !== 'all' && period.key !== 'custom' && <input type="hidden" name="period" value={period.key} />}
         {period.from && period.key === 'custom' && <input type="hidden" name="from" value={period.from} />}
         {period.to && period.key === 'custom' && <input type="hidden" name="to" value={period.to} />}
+        {Object.entries(sortParams(sort, TRACE_SORT_DEFAULT)).map(([k, v]) => (
+          <input key={k} type="hidden" name={k} value={v} />
+        ))}
         <input name="q" defaultValue={q} placeholder="Search product, flavour or SKU" className={`${input} max-w-md`} />
       </form>
 
       {rows.length > 0 && (
         <div className="mb-6 rounded-2xl border border-line bg-paper p-5">
           <h2 className="mb-4 text-sm font-semibold">Where the units went{q ? ` (${q})` : ', every product'}</h2>
-          <SegmentedBar parts={destinations(totals as Record<(typeof TRACE_COLUMNS)[number]['key'], number>, shelf).map((d, i) => ({ ...d, color: d.key === 'shelf' ? REMAINDER : CHART_SERIES[i] }))} />
+          <SegmentedBar
+            parts={destinations(totals as Record<(typeof TRACE_COLUMNS)[number]['key'], number>, shelf).map((d, i) => ({
+              ...d,
+              color: d.key === 'shelf' ? REMAINDER : CHART_SERIES[i],
+            }))}
+          />
         </div>
       )}
 
       {rows.length === 0 ? (
         <Empty>Nothing moved in this period.</Empty>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-line bg-paper">
-          <table className="w-full min-w-[84rem] text-sm">
-            <thead>
+        <PagedRowsTable
+          key={JSON.stringify([sort, q, period])}
+          tableClassName="w-full min-w-[84rem] text-sm"
+          bodyClassName="divide-y divide-[var(--color-line)]"
+          head={
+            <>
               <tr className="border-b border-line text-left">
-                <th className="label min-w-[18rem] px-4 py-3 text-muted">Product</th>
+                {th('product', 'Product', { align: 'left', first: 'asc', className: 'min-w-[18rem] px-4' })}
+                {th('shelf', 'On shelf now', { className: 'bg-paper-2/60' })}
                 {TRACE_COLUMNS.map((c) => (
-                  <th key={c.key} className="label px-3 py-3 text-right text-muted">
-                    {c.label}
-                  </th>
+                  <SortTh
+                    key={c.key}
+                    k={c.key}
+                    label={c.label}
+                    sort={sort}
+                    path="/admin/reports/stock"
+                    params={sortKeep}
+                    className="label px-3 py-3 text-muted"
+                  />
                 ))}
-                {allTime && <th className="label px-3 py-3 text-right text-muted">Not explained</th>}
-                <th className="label px-4 py-3 text-right text-muted">On shelf now</th>
+                {allTime && th('unexplained', 'Not explained')}
               </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--color-line)]">
-              {rows.map((r) => (
-                <tr key={r.variantId} className="hover:bg-paper-2">
-                  <td className="px-4 py-3">
-                    <Link href={`/admin/reports/stock/${r.variantId}${periodQs ? `?${periodQs}` : ''}`} className="hover:underline">
-                      {r.product.en ?? Object.values(r.product)[0]}
-                      <span className="text-muted"> {[r.flavour?.en, r.size].filter(Boolean).join(', ')}</span>
-                    </Link>
-                    <div className="font-mono text-[11px] text-muted">{r.sku}</div>
-                  </td>
-                  {TRACE_COLUMNS.map((c) => (
-                    <td key={c.key} className={`px-3 py-3 text-right tabular-nums ${r.values[c.key] < 0 ? 'text-sale' : r.values[c.key] > 0 ? 'text-ok' : ''}`}>
-                      {n(r.values[c.key])}
-                    </td>
-                  ))}
-                  {allTime && (
-                    <td className={`px-3 py-3 text-right tabular-nums ${r.unexplained ? 'font-semibold text-accent' : ''}`}>{n(r.unexplained ?? 0)}</td>
-                  )}
-                  <td className="px-4 py-3 text-right font-semibold tabular-nums">{r.onShelf}</td>
-                </tr>
-              ))}
-            </tbody>
-            <tfoot>
+            </>
+          }
+          foot={
+            <>
               <tr className="border-t border-line font-semibold">
                 <td className="px-4 py-3">Total</td>
+                <td className="bg-paper-2/60 px-3 py-3 text-right tabular-nums">{shelf}</td>
                 {TRACE_COLUMNS.map((c) => (
                   <td key={c.key} className="px-3 py-3 text-right tabular-nums">
                     {n(totals[c.key])}
                   </td>
                 ))}
                 {allTime && <td className="px-3 py-3 text-right tabular-nums">{n(unexplained)}</td>}
-                <td className="px-4 py-3 text-right tabular-nums">{shelf}</td>
               </tr>
-            </tfoot>
-          </table>
-        </div>
+            </>
+          }
+        >
+          {rows.map((r) => (
+            <tr key={r.variantId} className="hover:bg-paper-2">
+              <td className="px-4 py-3">
+                <Link href={`/admin/reports/stock/${r.variantId}${periodQs ? `?${periodQs}` : ''}`} className="hover:underline">
+                  {r.product.en ?? Object.values(r.product)[0]}
+                  <span className="text-muted"> {[r.flavour?.en, r.size].filter(Boolean).join(', ')}</span>
+                </Link>
+                <div className="font-mono text-[11px] text-muted">{r.sku}</div>
+              </td>
+              <td className="bg-paper-2/60 px-3 py-3 text-right font-semibold tabular-nums">{r.onShelf}</td>
+              {TRACE_COLUMNS.map((c) => (
+                <td key={c.key} className={`px-3 py-3 text-right tabular-nums ${r.values[c.key] < 0 ? 'text-sale' : r.values[c.key] > 0 ? 'text-ok' : ''}`}>
+                  {n(r.values[c.key])}
+                </td>
+              ))}
+              {allTime && <td className={`px-3 py-3 text-right tabular-nums ${r.unexplained ? 'font-semibold text-accent' : ''}`}>{n(r.unexplained ?? 0)}</td>}
+            </tr>
+          ))}
+        </PagedRowsTable>
       )}
       <p className="mt-3 text-xs text-muted">
-        In plus, out minus. Sold online counts every order that was not cancelled; a refunded order whose items came back shows under Returned.
+        Click a column name to sort by it, click again to turn the order round. In plus, out minus. Sold online counts every order that was not cancelled; a
+        refunded order whose items came back shows under Returned.
         {allTime && ' Not explained: changes from before every change was kept in the history, for example stock typed on the Stock page before today.'}
       </p>
     </>

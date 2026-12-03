@@ -1,7 +1,8 @@
 /* GET: "Stock by purchase" as an Excel file, with the filters chosen. */
 
 import { requireFinanceApi } from '@/lib/admin'
-import { purchaseStockReport } from '@/lib/stock-by-purchase'
+import { PURCHASE_SORT_DEFAULT, PURCHASE_SORT_KEYS, purchaseStockReport, sortPurchaseRows } from '@/lib/stock-by-purchase'
+import { readSort } from '@/lib/sort'
 import { toXlsx } from '@/lib/spreadsheet'
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/
@@ -13,7 +14,7 @@ export async function GET(request: Request) {
   const get = (k: string) => (p.get(k) ?? '').slice(0, 120)
   const from = DAY.test(get('from')) ? get('from') : null
   const to = DAY.test(get('to')) ? get('to') : null
-  const { rows, totals } = await purchaseStockReport({
+  const report = await purchaseStockReport({
     q: get('q'),
     size: get('size'),
     flavour: get('flavour'),
@@ -23,6 +24,8 @@ export async function GET(request: Request) {
     from,
     to,
   })
+  const totals = report.totals
+  const rows = sortPurchaseRows(report.rows, readSort(p, PURCHASE_SORT_KEYS, PURCHASE_SORT_DEFAULT))
   const euros = (c: number | null) => (c === null ? null : Math.round(c) / 100)
   const file = toXlsx([
     {
