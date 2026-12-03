@@ -26,6 +26,7 @@ const GROUPS: { title: string; cards: Card[] }[] = [
     title: 'Products and stock',
     cards: [
       { href: '/admin/reports/stock', title: 'Where the stock went', sub: 'Bought, sold, samples, opened, lost, on the shelf' },
+      { href: '/admin/reports/stock-by-purchase', title: 'Stock by purchase', sub: 'What is left from each purchase, and what it cost', finance: true },
       { href: '/admin/reports/stock-value', title: 'Stock value', sub: 'What the stock on the shelf cost, each month', finance: true },
     ],
   },

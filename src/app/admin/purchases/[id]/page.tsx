@@ -6,6 +6,7 @@ import { canSeeFinance, guardAdmin } from '@/lib/admin'
 import { getPurchase, listSuppliers } from '@/lib/purchases'
 import { attachmentsOf, VAT_TREATMENTS, type VatTreatment } from '@/lib/finance'
 import { stockWithCosts, variantLabel } from '@/lib/stock'
+import { leftForPurchase } from '@/lib/stock-by-purchase'
 import { getSettings } from '@/lib/settings'
 import { formatMoney } from '@/lib/pricing'
 import { UUID } from '@/lib/api'
@@ -44,6 +45,12 @@ export default async function PurchasePage({ params, searchParams }: { params: P
 
   const files = finance ? await attachmentsOf('purchase', [p.id]) : []
   const units = lines.reduce((n, l) => n + l.quantity + l.freeQuantity, 0)
+  /* Received: how many units from each line are still on the shelf (oldest sold first). */
+  const left = p.status === 'RECEIVED' ? await leftForPurchase(p.id) : null
+  const leftCell = (id: string, hasVariant: boolean) =>
+    left && (
+      <td className="px-4 py-3 text-right font-semibold tabular-nums">{hasVariant ? (left.get(id) ?? 0) : <span className="text-muted">·</span>}</td>
+    )
 
   return (
     <>
@@ -67,7 +74,10 @@ export default async function PurchasePage({ params, searchParams }: { params: P
         <PurchaseActions id={p.id} status={p.status} paid={Boolean(p.paidAt)} finance={finance} />
       </div>
 
-      <Table head={finance ? ['Product', 'SKU', 'Qty', 'Free', 'Unit price', 'Line', 'True cost / unit'] : ['Product', 'SKU', 'Qty', 'Free']} rightFrom={2}>
+      <Table
+        head={[...(finance ? ['Product', 'SKU', 'Qty', 'Free', 'Unit price', 'Line', 'True cost / unit'] : ['Product', 'SKU', 'Qty', 'Free']), ...(left ? ['Left now'] : [])]}
+        rightFrom={2}
+      >
         {lines.map((l) => (
           <tr key={l.id}>
             <td className="px-4 py-3">{l.description}</td>
@@ -81,9 +91,11 @@ export default async function PurchasePage({ params, searchParams }: { params: P
                 <td className="px-4 py-3 text-right tabular-nums font-medium">{l.landedUnitCents === null ? <span className="text-muted">when received</span> : money(l.landedUnitCents)}</td>
               </>
             )}
+            {leftCell(l.id, Boolean(l.variantId))}
           </tr>
         ))}
       </Table>
+      {left && <p className="mt-2 text-xs text-muted">Left now: units from this purchase still on the shelf. The oldest units count as sold first.</p>}
 
       {finance && (
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_22rem]">

@@ -3,7 +3,9 @@
 
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { guardAdmin } from '@/lib/admin'
+import { canSeeFinance, guardAdmin } from '@/lib/admin'
+import { stockByPurchase } from '@/lib/stock-by-purchase'
+import { formatMoney } from '@/lib/pricing'
 import { readPeriod } from '@/lib/period'
 import { TRACE_COLUMNS, destinations, traceOne } from '@/lib/stock-trace'
 import { CHART_SERIES, REMAINDER, SegmentedBar } from '@/components/admin/charts'
@@ -18,10 +20,11 @@ const when = (d: Date) => new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium'
 
 export default async function StockTraceOnePage({ params, searchParams }: { params: Promise<{ variantId: string }>; searchParams: Promise<SP> }) {
   const { variantId } = await params
-  await guardAdmin(`/admin/reports/stock/${variantId}`)
+  const user = await guardAdmin(`/admin/reports/stock/${variantId}`)
   if (!/^[0-9a-f-]{36}$/i.test(variantId)) notFound()
   const period = readPeriod(await searchParams, 'all')
-  const t = await traceOne(variantId, period)
+  const [t, [byPurchase]] = await Promise.all([traceOne(variantId, period), stockByPurchase([variantId])])
+  const finance = canSeeFinance(user)
   if (!t) notFound()
   const name = `${t.head.product.en ?? Object.values(t.head.product)[0]} ${[t.head.flavour?.en, t.head.size].filter(Boolean).join(', ')}`
 
@@ -63,6 +66,54 @@ export default async function StockTraceOnePage({ params, searchParams }: { para
             <p className="text-xs text-muted">On shelf now</p>
             <p className="mt-1 text-xl font-semibold tabular-nums">{t.summary.onShelf}</p>
           </div>
+        </div>
+      )}
+
+      {byPurchase && (byPurchase.batches.length > 0 || byPurchase.other > 0) && (
+        <div className="mb-6 overflow-x-auto rounded-2xl border border-line bg-paper">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 px-4 pt-4">
+            <h2 className="text-sm font-semibold">Stock by purchase</h2>
+            <p className="text-xs text-muted">The oldest units count as sold first.</p>
+          </div>
+          <table className="mt-2 w-full min-w-[40rem] text-sm">
+            <thead>
+              <tr className="border-b border-line text-left">
+                <th className="label px-4 py-3 text-muted">Purchase</th>
+                <th className="label px-4 py-3 text-muted">Supplier invoice</th>
+                <th className="label px-4 py-3 text-muted">Received</th>
+                {finance && <th className="label px-4 py-3 text-right text-muted">Cost / unit</th>}
+                <th className="label px-4 py-3 text-right text-muted">Bought</th>
+                <th className="label px-4 py-3 text-right text-muted">Left</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--color-line)]">
+              {byPurchase.batches.map((b) => (
+                <tr key={b.lineId}>
+                  <td className="px-4 py-3">
+                    <Link href={`/admin/purchases/${b.purchaseId}`} className="font-mono text-heading underline-offset-4 hover:underline">
+                      {b.number}
+                    </Link>
+                    <span className="text-muted"> · {b.supplierName}</span>
+                  </td>
+                  <td className="px-4 py-3">{b.supplierInvoiceNo ?? <span className="text-muted">·</span>}</td>
+                  <td className="px-4 py-3 whitespace-nowrap">{when(b.receivedAt)}</td>
+                  {finance && (
+                    <td className="px-4 py-3 text-right tabular-nums">{b.unitCostCents === null ? '·' : formatMoney(Math.round(b.unitCostCents), 'en')}</td>
+                  )}
+                  <td className="px-4 py-3 text-right tabular-nums">{b.bought}</td>
+                  <td className={`px-4 py-3 text-right font-semibold tabular-nums ${b.left === 0 ? 'text-muted' : ''}`}>{b.left}</td>
+                </tr>
+              ))}
+              {byPurchase.other > 0 && (
+                <tr>
+                  <td colSpan={finance ? 5 : 4} className="px-4 py-3 text-muted">
+                    Other stock: opening stock, returns and corrections, not from a purchase
+                  </td>
+                  <td className="px-4 py-3 text-right font-semibold tabular-nums">{byPurchase.other}</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
         </div>
       )}
 
