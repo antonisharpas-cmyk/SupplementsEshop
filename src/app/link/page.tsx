@@ -236,7 +236,7 @@ export default async function LinkPage({
           src={BRAND.logo.full}
           alt={BRAND.name}
           width={1250}
-          height={768}
+          height={767}
           className="h-24 w-auto sm:h-28"
         />
         <p className="mt-4 text-center text-base text-heading sm:text-lg">{w.tagline}</p>

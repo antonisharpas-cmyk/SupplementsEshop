@@ -21,10 +21,12 @@ export const BRAND = {
   description:
     'Protein, creatine, pre workout, vitamins and more. Stocked in Cyprus and delivered island wide.',
 
-  /** Logo files in public/brand. The mark is the "A" on its own. */
+  /** Logo files in public/brand, from the agency's official artwork (Aionix
+      Evolve files). The mark is the "A" on its own. The full logo stays a PNG
+      because link previews and emails need a picture, not an SVG. */
   logo: {
-    mark: `/brand/aionix-mark.png?v=${ASSET_VERSION}`,
-    wordmark: `/brand/aionix-wordmark.png?v=${ASSET_VERSION}`,
+    mark: `/brand/aionix-mark.svg?v=${ASSET_VERSION}`,
+    wordmark: `/brand/aionix-wordmark.svg?v=${ASSET_VERSION}`,
     full: `/brand/aionix-logo.png?v=${ASSET_VERSION}`,
   },
 
