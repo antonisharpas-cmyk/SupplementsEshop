@@ -51,19 +51,21 @@ export const BRAND = {
     tiktok: '',
   },
 
-  /* The AIONIX palette. src/app/globals.css carries the same values as CSS
-     tokens; emails read them from here. */
+  /* The AIONIX palette, from the brand guidelines (December 2026).
+     src/app/globals.css carries the same values as CSS tokens; emails read
+     them from here. */
   theme: {
-    ink: '#E6E6E6', // primary text on dark backgrounds
-    heading: '#FFFFFF', // headings
-    paper: '#0B0B0B', // main background (Deep Black)
-    card: '#1A1A1A', // cards and sections (Charcoal)
-    line: '#2E2E2E', // borders and dividers (Graphite)
-    muted: '#A7A7A7', // secondary text (Silver Grey)
-    accent: '#FFD43B', // CTA buttons, highlights, accents (soft gold)
-    accentInk: '#0B0B0B', // text on the yellow
+    ink: '#E3E5E8', // primary text on dark (Peak Grey Light)
+    heading: '#FFFFFF', // headings (White)
+    paper: '#0D0D0F', // main background (Aionix Black)
+    card: '#1A1B1E', // cards and sections
+    line: '#2A2B30', // borders and dividers
+    muted: '#858A92', // secondary text (Peak Grey Dark)
+    accent: '#FFE600', // CTA buttons, highlights (Aionix Yellow), always flat
+    accentInk: '#0D0D0F', // text on the yellow
     sale: '#FF4D3D',
   },
+
 
   /** Home market. Drives currency, default phone country code and delivery. */
   market: {

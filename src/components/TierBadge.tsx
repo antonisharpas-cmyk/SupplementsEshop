@@ -6,8 +6,8 @@ const LOOK: Record<string, { cls: string; icon: string }> = {
   basic: { cls: 'border border-line-strong bg-paper-2 text-ink-soft', icon: '◆' },
   performer: { cls: 'bg-silver text-black', icon: '◆' },
   elite: { cls: 'border border-accent/70 bg-accent/10 text-accent', icon: '◆◆' },
-  champion: { cls: 'bg-gold text-black shadow-[0_6px_18px_-10px_rgb(242_183_5/0.8)]', icon: '◆◆◆' },
-  pro: { cls: 'border border-accent bg-black text-accent shadow-[0_0_0_1px_rgb(255_212_59/0.25),0_8px_24px_-12px_rgb(242_183_5/0.9)]', icon: '★' },
+  champion: { cls: 'bg-gold text-black shadow-[0_6px_18px_-10px_rgb(255_230_0/0.8)]', icon: '◆◆◆' },
+  pro: { cls: 'border border-accent bg-black text-accent shadow-[0_0_0_1px_rgb(255_230_0/0.25),0_8px_24px_-12px_rgb(255_230_0/0.9)]', icon: '★' },
 }
 
 const NAMES: Record<string, string> = { basic: 'Basic', performer: 'Performer', elite: 'Elite', champion: 'Champion', pro: 'Pro' }

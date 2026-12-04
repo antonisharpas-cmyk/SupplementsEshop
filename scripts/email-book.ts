@@ -105,7 +105,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><title>AIONIX aut
   @page { size: A4; margin: 16mm 14mm; }
   * { box-sizing: border-box; }
   body { font-family: Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif; color: #111; font-size: 11px; line-height: 1.45; margin: 0; }
-  .cover { background: #0b0b0b; color: #fff; padding: 28px 30px; border-bottom: 5px solid #ffd43b; border-radius: 10px; }
+  .cover { background: #0d0d0f; color: #fff; padding: 28px 30px; border-bottom: 5px solid #ffe600; border-radius: 10px; }
   .cover img { height: 26px; }
   .cover h1 { font-size: 26px; margin: 18px 0 4px; letter-spacing: -.01em; }
   .cover p { margin: 0; color: #c9c9c9; font-size: 12px; }
@@ -125,11 +125,11 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><title>AIONIX aut
   .t-essential { background: #fff3c4; color: #7a5a00; }
   .t-account { background: #e3f1ff; color: #0b4f8a; }
   .t-marketing { background: #e9f8ee; color: #1b6b37; }
-  .t-staff { background: #111; color: #ffd43b; }
+  .t-staff { background: #111; color: #ffe600; }
   .info { margin-top: 14px; padding: 10px 12px; background: #f6f6f4; border-radius: 10px; color: #333; }
   .mail { page-break-before: always; }
   .head { display: flex; gap: 12px; align-items: flex-start; border-bottom: 2px solid #111; padding-bottom: 10px; margin-bottom: 12px; }
-  .num { flex: none; width: 30px; height: 30px; border-radius: 99px; background: linear-gradient(135deg,#ffe58a,#ffd43b 48%,#f2b705); display: grid; place-items: center; font-weight: 700; }
+  .num { flex: none; width: 30px; height: 30px; border-radius: 99px; background: linear-gradient(135deg,#ffe600,#ffe600 48%,#ffe600); display: grid; place-items: center; font-weight: 700; }
   .head h2 { margin: 0 0 3px; font-size: 17px; }
   .meta { margin: 0; color: #444; }
   .note { margin: 4px 0 0; color: #7a5a00; }

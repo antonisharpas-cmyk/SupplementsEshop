@@ -125,7 +125,7 @@ export function Switch({
         aria-labelledby={id}
         onClick={() => onChange(!on)}
         className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-paper ${
-          on ? 'bg-gold border-transparent shadow-[0_4px_14px_-6px_rgb(242_183_5/0.7)]' : 'border-line-strong bg-paper'
+          on ? 'bg-gold border-transparent shadow-[0_4px_14px_-6px_rgb(255_230_0/0.7)]' : 'border-line-strong bg-paper'
         }`}
       >
         <span
@@ -319,7 +319,7 @@ export function FilterGroups({
                   onClick={() => set({ sizes: toggle(value.sizes, size) })}
                   className={`h-9 min-w-12 rounded-full border px-4 text-[13px] font-medium transition-all duration-150 ${
                     on
-                      ? 'bg-gold border-transparent text-paper shadow-[0_6px_18px_-10px_rgb(242_183_5/0.8)]'
+                      ? 'bg-gold border-transparent text-paper shadow-[0_6px_18px_-10px_rgb(255_230_0/0.8)]'
                       : 'border-line bg-paper text-ink hover:border-accent hover:text-accent disabled:cursor-default disabled:border-line disabled:text-line-strong disabled:line-through'
                   }`}
                 >
@@ -355,7 +355,7 @@ export function FilterGroups({
                   onClick={() => set({ colours: toggle(value.colours, c.value) })}
                   className={`group inline-flex h-9 max-w-full items-center gap-2 rounded-full border py-1 pl-1 pr-3.5 text-[13px] transition-all duration-150 focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-default disabled:opacity-30 ${
                     on
-                      ? 'border-accent bg-accent/10 font-medium text-heading shadow-[0_6px_18px_-12px_rgb(242_183_5/0.9)]'
+                      ? 'border-accent bg-accent/10 font-medium text-heading shadow-[0_6px_18px_-12px_rgb(255_230_0/0.9)]'
                       : 'border-line bg-paper text-ink-soft hover:border-line-strong hover:text-ink'
                   }`}
                 >

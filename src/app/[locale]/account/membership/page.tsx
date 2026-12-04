@@ -48,7 +48,7 @@ export default async function MembershipPage({ params }: { params: Promise<{ loc
       <h1 className="text-2xl font-semibold tracking-tight">{t('tier.title')}</h1>
 
       {/* ------------------------------------------------------ the card -- */}
-      <section className="relative overflow-hidden rounded-3xl border border-line bg-[radial-gradient(120%_140%_at_100%_0%,rgb(255_212_59/0.16),transparent_55%),linear-gradient(160deg,#151515,#0b0b0b)] p-6 sm:p-8">
+      <section className="relative overflow-hidden rounded-3xl border border-line bg-[radial-gradient(120%_140%_at_100%_0%,rgb(255_230_0/0.16),transparent_55%),linear-gradient(160deg,#1a1b1e,#0d0d0f)] p-6 sm:p-8">
         <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full border border-accent/15" />
         <div aria-hidden className="pointer-events-none absolute -right-2 -top-2 h-32 w-32 rounded-full border border-accent/10" />
         <div className="relative">

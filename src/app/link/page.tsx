@@ -228,15 +228,15 @@ export default async function LinkPage({
         className="relative flex flex-1 flex-col items-center px-4 pb-10 pt-10 sm:pt-14"
         style={{
           backgroundImage:
-            'radial-gradient(60% 45% at 50% 0%, rgb(255 212 59 / 0.10), transparent 70%)',
+            'radial-gradient(60% 45% at 50% 0%, rgb(255 230 0 / 0.10), transparent 70%)',
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={BRAND.logo.full}
           alt={BRAND.name}
-          width={800}
-          height={454}
+          width={1250}
+          height={768}
           className="h-24 w-auto sm:h-28"
         />
         <p className="mt-4 text-center text-base text-heading sm:text-lg">{w.tagline}</p>

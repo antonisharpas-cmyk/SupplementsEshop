@@ -47,9 +47,9 @@ export function Header({
       <div className="container-x flex h-16 items-center gap-2 sm:gap-4">
         <Link href={base} className="flex min-w-0 shrink items-center gap-2 sm:gap-2.5" aria-label={BRAND.name}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={BRAND.logo.mark} alt="" width={46} height={24} className="h-5 w-auto shrink-0 sm:h-6" />
+          <img src={BRAND.logo.mark} alt="" width={45} height={20} className="h-5 w-auto shrink-0 sm:h-6" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={BRAND.logo.wordmark} alt={BRAND.name} width={571} height={71} className="h-3.5 w-auto min-w-0 sm:h-[18px]" />
+          <img src={BRAND.logo.wordmark} alt={BRAND.name} width={672} height={100} className="h-3.5 w-auto min-w-0 sm:h-[18px]" />
         </Link>
 
         {/* desktop nav */}
@@ -214,7 +214,7 @@ export function Footer({ locale }: { locale: Locale }) {
       <div className="container-x grid grid-cols-2 gap-x-6 gap-y-10 py-10 sm:py-12 md:grid-cols-4">
         <div className="col-span-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={BRAND.logo.full} alt={BRAND.name} width={800} height={454} className="h-14 w-auto sm:h-20" />
+          <img src={BRAND.logo.full} alt={BRAND.name} width={1250} height={768} className="h-14 w-auto sm:h-20" />
           <p className="mt-3 max-w-sm text-sm text-muted">{BRAND.contact.addressLines.join(', ')}</p>
           <p className="mt-2 flex flex-col gap-1 text-sm text-muted sm:flex-row sm:gap-0">
             <a href={`mailto:${BRAND.contact.email}`} className="hover:text-ink">{BRAND.contact.email}</a>

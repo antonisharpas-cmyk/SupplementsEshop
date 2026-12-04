@@ -2,119 +2,90 @@
 
 /* ---------------------------------------------------------------- fonts --
    Self-hosted, so nothing loads from a third party and the build needs no
-   network. Inter for reading; Unbounded, wide and geometric like the AIONIX
-   wordmark, for headlines. Unbounded has no Greek, so Greek headlines use
-   Manrope, the closest modern match. */
+   network. From the AIONIX brand guidelines: Montserrat for everything
+   (ExtraBold 800 headlines, Bold 700 subheads and buttons, Medium 500 labels,
+   Regular 400 body). Montserrat has no Greek, so all Greek text, headlines
+   included, is set in Noto Sans. */
 @font-face {
-  font-family: 'Inter';
+  font-family: 'Montserrat';
   font-style: normal;
   font-display: swap;
-  font-weight: 200 900;
-  src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  src: url('/fonts/montserrat-latin-wght-normal.woff2') format('woff2');
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
 @font-face {
-  font-family: 'Inter';
+  font-family: 'Montserrat';
   font-style: normal;
   font-display: swap;
-  font-weight: 200 900;
-  src: url('/fonts/inter-latin-ext-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  src: url('/fonts/montserrat-latin-ext-wght-normal.woff2') format('woff2');
   unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
 }
 @font-face {
-  font-family: 'Inter';
+  font-family: 'Montserrat';
   font-style: normal;
   font-display: swap;
-  font-weight: 200 900;
-  src: url('/fonts/inter-greek-wght-normal.woff2') format('woff2');
-  unicode-range: U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF;
-}
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 200 900;
-  src: url('/fonts/inter-cyrillic-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  src: url('/fonts/montserrat-cyrillic-wght-normal.woff2') format('woff2');
   unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
 }
 @font-face {
-  font-family: 'Sora';
+  font-family: 'Noto Sans';
   font-style: normal;
   font-display: swap;
-  font-weight: 200 900;
-  src: url('/fonts/sora-latin-wght-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
-}
-@font-face {
-  font-family: 'Sora';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 200 900;
-  src: url('/fonts/sora-latin-ext-wght-normal.woff2') format('woff2');
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Sora';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 200 900;
-  src: url('/fonts/manrope-cyrillic-wght-normal.woff2') format('woff2');
-  unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
-}
-@font-face {
-  font-family: 'Manrope';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 200 900;
-  src: url('/fonts/manrope-greek-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  src: url('/fonts/noto-sans-greek-wght-normal.woff2') format('woff2');
   unicode-range: U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF;
 }
 
 
 /* ============================================================================
- * Design tokens: the AIONIX palette. Mirrors BRAND.theme in
- * src/config/brand.ts.
+ * Design tokens: the AIONIX palette, from the brand guidelines (December
+ * 2026). Mirrors BRAND.theme in src/config/brand.ts.
  *
- *   #0B0B0B Deep Black   main background            (paper)
- *   #1A1A1A Charcoal     cards and sections          (paper-2)
- *   #2E2E2E Graphite     borders and dividers        (line)
- *   #A7A7A7 Silver Grey  secondary text              (muted)
- *   #E6E6E6 Light Grey   primary text on dark        (ink)
- *   #FFFFFF White        headings                    (heading)
- *   #FFD43B Gold         CTA buttons, highlights     (accent), with a
- *                        light to deep gold gradient on large surfaces
+ *   #0D0D0F Aionix Black     main background            (paper)
+ *   #FFE600 Aionix Yellow    CTA buttons, highlights     (accent), always flat
+ *   #858A92 Peak Grey Dark   secondary text              (muted)
+ *   #E3E5E8 Peak Grey Light  primary text on dark        (ink)
+ *   #FFFFFF White            headings                    (heading)
+ *
+ * Cards, borders and dividers are darker greys between the black and Peak
+ * Grey Dark. Balance: about 60% black, 25% white, 10% yellow, 5% grey.
+ * Never white text on yellow, never yellow text on white.
  *
  * The names are kept from the original light theme on purpose: "paper" is
  * whatever the page sits on and "ink" is whatever is written on it, so every
  * component reads correctly without knowing the theme is dark.
  * ========================================================================== */
 @theme {
-  --color-ink: #e6e6e6;
-  --color-ink-soft: #c9c9c9;
-  --color-muted: #a7a7a7;
-  --color-line: #2e2e2e;
-  --color-line-strong: #4a4a4a;
-  --color-paper: #0b0b0b;
-  --color-paper-2: #1a1a1a;
-  --color-graphite: #2e2e2e;
+  --color-ink: #e3e5e8;
+  --color-ink-soft: #c4c7cc;
+  --color-muted: #858a92;
+  --color-line: #2a2b30;
+  --color-line-strong: #46484e;
+  --color-paper: #0d0d0f;
+  --color-paper-2: #1a1b1e;
+  --color-graphite: #2a2b30;
   --color-heading: #ffffff;
-  --color-accent: #ffd43b;
-  --color-accent-deep: #f2b705;
-  --color-accent-ink: #0b0b0b;
+  --color-accent: #ffe600;
+  --color-accent-deep: #e6cf00;
+  --color-accent-ink: #0d0d0f;
   --color-sale: #ff4d3d;
   --color-ok: #4cc77a;
 
   --font-sans:
-    'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'Montserrat', 'Noto Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
     sans-serif;
-  --font-display: 'Sora', 'Manrope', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Montserrat', 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
 
   --spacing-gutter: 1.25rem;
 }
 
 /* Not a Tailwind theme value, so it lives on :root where it is always emitted. */
 :root {
-  --gradient-gold: linear-gradient(135deg, #ffe58a 0%, #ffd43b 48%, #f2b705 100%);
+  /* The guidelines use the yellow flat, so this is one colour, not a sweep. */
+  --gradient-gold: linear-gradient(#ffe600, #ffe600);
 }
 
 @layer base {
@@ -130,7 +101,7 @@
      every system, never white on white. */
   select option,
   select optgroup {
-    background-color: #0b0b0b;
+    background-color: #0d0d0f;
     color: #ffffff;
   }
 
@@ -150,18 +121,22 @@
     color: var(--color-heading);
   }
 
-  /* Headlines in the display face, slightly tightened. */
+  /* Headlines: Montserrat ExtraBold 800, as in the guidelines. */
   h1,
   h2 {
     font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: -0.025em;
+    font-weight: 800;
+    letter-spacing: -0.01em;
     line-height: 1.12;
   }
 
   body {
-    font-feature-settings: 'cv11', 'ss01', 'ss03';
     text-rendering: optimizeLegibility;
+  }
+
+  /* Subheadings: Montserrat Bold 700. */
+  h3 {
+    font-weight: 700;
   }
 
   /* Fields: soft corners, a calm fill, a yellow focus ring. */
@@ -173,7 +148,7 @@
   input:not([type='checkbox']):not([type='radio']):not([type='color']):not([type='range']):focus,
   select:focus,
   textarea:focus {
-    box-shadow: 0 0 0 3px rgb(255 212 59 / 0.2);
+    box-shadow: 0 0 0 3px rgb(255 230 0 / 0.2);
   }
 
   /* On a yellow block the heading follows the block's own text colour. */
@@ -219,12 +194,17 @@
   padding-inline: var(--spacing-gutter);
 }
 
-/* Uppercase micro-labels, used for sizes, eyebrows and buttons. */
+/* Uppercase micro-labels, used for sizes and eyebrows: Montserrat Medium
+   500, tracked +30% as in the guidelines. The admin keeps them tighter so
+   table headings stay narrow (see admin/layout.tsx, data-admin). */
 @utility label {
   font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-weight: 500;
+  letter-spacing: 0.3em;
   text-transform: uppercase;
+}
+[data-admin] .label {
+  letter-spacing: 0.1em;
 }
 
 /* Wide display type, for the big moments (hero, section titles). */
@@ -234,7 +214,7 @@
 
 /* ------------------------------------------------------------- buttons --
    One shape for every button in the shop and the admin: a pill, set in
-   Inter semibold, sentence case. The primary one lifts and glows yellow on
+   Montserrat semibold, sentence case. The primary one lifts and glows yellow on
    hover; the secondary is a hairline outline that turns yellow. */
 @utility btn {
   display: inline-flex;
@@ -245,7 +225,7 @@
   padding: 0.8rem 1.6rem;
   font-family: var(--font-sans);
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.005em;
   line-height: 1.2;
   text-transform: none;
@@ -271,12 +251,12 @@
 }
 
 @utility btn-primary {
-  background: var(--color-accent) var(--gradient-gold);
-  color: #0b0b0b;
-  box-shadow: 0 1px 0 rgb(255 255 255 / 0.4) inset, 0 6px 20px -12px rgb(242 183 5 / 0.55);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.4) inset, 0 6px 20px -12px rgb(255 230 0 / 0.55);
   &:hover:not(:disabled) {
     filter: brightness(1.06) saturate(1.05);
-    box-shadow: 0 1px 0 rgb(255 255 255 / 0.5) inset, 0 12px 30px -10px rgb(242 183 5 / 0.65);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.5) inset, 0 12px 30px -10px rgb(255 230 0 / 0.65);
   }
 }
 
@@ -288,24 +268,19 @@
   &:hover:not(:disabled) {
     border-color: var(--color-accent);
     color: var(--color-accent);
-    background: rgb(255 212 59 / 0.06);
+    background: rgb(255 230 0 / 0.06);
   }
 }
 
-/* The gold used on large yellow surfaces: a soft light to deep gold sweep
-   instead of one flat colour. */
+/* Large yellow surfaces: Aionix Yellow, flat, as in the guidelines. */
 @utility bg-gold {
   background-color: var(--color-accent);
   background-image: var(--gradient-gold);
 }
 
-/* Brushed silver, from the grey of the AIONIX mark: light, with a soft
-   sheen across it. Dark text goes on top. */
+/* Peak Grey Light, flat, from the AIONIX symbol. Dark text goes on top. */
 @utility bg-silver {
-  background-color: #e4e7ea;
-  background-image:
-    radial-gradient(120% 140% at 85% 0%, rgb(255 255 255 / 0.9) 0%, rgb(255 255 255 / 0) 55%),
-    linear-gradient(135deg, #f6f7f8 0%, #dfe3e6 38%, #f1f3f4 62%, #c9ced3 100%);
+  background-color: #e3e5e8;
 }
 
 @utility btn-ghost {
@@ -329,7 +304,7 @@
 }
 
 @utility btn-dark {
-  background: #0b0b0b;
+  background: #0d0d0f;
   color: #fff;
   &:hover:not(:disabled) {
     background: #000;

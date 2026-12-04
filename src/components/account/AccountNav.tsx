@@ -48,7 +48,7 @@ export function AccountNav({ items }: { items: AccountNavItem[] }) {
                 aria-current={on ? 'page' : undefined}
                 className={`flex items-center gap-3 whitespace-nowrap rounded-full px-4 py-2.5 text-sm transition-colors lg:rounded-xl ${
                   on
-                    ? 'bg-gold font-semibold text-black shadow-[0_8px_24px_-14px_rgb(242_183_5/0.8)]'
+                    ? 'bg-gold font-semibold text-black shadow-[0_8px_24px_-14px_rgb(255_230_0/0.8)]'
                     : 'border border-line text-ink-soft hover:border-line-strong hover:text-heading lg:border-transparent lg:hover:bg-paper'
                 }`}
               >

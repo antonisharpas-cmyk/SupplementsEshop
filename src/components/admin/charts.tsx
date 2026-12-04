@@ -16,7 +16,7 @@
 
 import type { ReactNode } from 'react'
 
-export const GOLD = '#ffd43b'
+export const GOLD = '#ffe600'
 export const LOSS = '#ff4d3d'
 export const CONTEXT = '#5a5a5a'
 /** In this order, never cycled: amber, blue, aqua, violet, orange. */
@@ -26,7 +26,7 @@ export const REMAINDER = '#3a3a3a'
 const INK = '#e6e6e6'
 const MUTED = '#a7a7a7'
 const GRID = '#2e2e2e'
-const SURFACE = '#0b0b0b'
+const SURFACE = '#0d0d0f'
 
 /** €1,234 → "€1.2K", €12 → "€12". Cents in. */
 export function compactEur(cents: number) {

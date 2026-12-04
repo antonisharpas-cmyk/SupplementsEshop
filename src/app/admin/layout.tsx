@@ -95,7 +95,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <html lang="en">
-      <body className="min-h-screen bg-paper-2 print:bg-white">
+      <body data-admin className="min-h-screen bg-paper-2 print:bg-white">
         <AdminSidebar
           groups={groups}
           user={{ name: `${user.firstName} ${user.lastName}`.trim(), role: user.role === 'SUPER_ADMIN' ? 'OWNER' : user.financeAccess ? 'MANAGER' : 'STAFF' }}

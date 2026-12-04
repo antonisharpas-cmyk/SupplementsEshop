@@ -180,7 +180,7 @@ export function PriceRange({ lo, hi, value, onCommit, format, labels }: Props) {
               className="group absolute top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center outline-none"
             >
               <span
-                className={`block h-5 w-5 rounded-full border-[3px] border-accent bg-paper shadow-[0_4px_12px_-4px_rgb(242_183_5/0.8)] transition-transform duration-150 group-hover:scale-110 group-focus-visible:ring-2 group-focus-visible:ring-accent group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-paper ${
+                className={`block h-5 w-5 rounded-full border-[3px] border-accent bg-paper shadow-[0_4px_12px_-4px_rgb(255_230_0/0.8)] transition-transform duration-150 group-hover:scale-110 group-focus-visible:ring-2 group-focus-visible:ring-accent group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-paper ${
                   dragging === handle ? 'scale-110' : ''
                 }`}
               />
