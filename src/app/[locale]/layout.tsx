@@ -58,7 +58,8 @@ export async function generateMetadata({
       siteName: BRAND.name,
       locale: lang === 'el' ? 'el_GR' : lang === 'ru' ? 'ru_RU' : 'en_GB',
     },
-    robots: { index: true, follow: true },
+    /* Not indexed until launch: ALLOW_INDEXING=true on Render (see next.config.ts). */
+    robots: process.env.ALLOW_INDEXING === 'true' ? { index: true, follow: true } : { index: false, follow: false },
   }
 }
 

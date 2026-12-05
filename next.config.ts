@@ -16,6 +16,11 @@ const securityHeaders = [
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(self)' },
 ]
 
+/* Search engines: kept out until launch. Set ALLOW_INDEXING=true on Render
+   on launch day (saving it redeploys the site). Until then every page and
+   file is sent with "noindex", so nothing of the test store shows on Google. */
+const allowIndexing = process.env.ALLOW_INDEXING === 'true'
+
 /* The version of this build. Open tabs compare it with the server's
    (/api/version) and reload themselves when a new version is live. */
 const version = process.env.NEXT_DEPLOYMENT_ID || process.env.RENDER_GIT_COMMIT || String(Date.now())
@@ -28,7 +33,12 @@ const nextConfig: NextConfig = {
      Render sets RENDER_GIT_COMMIT; elsewhere set NEXT_DEPLOYMENT_ID. */
   deploymentId: process.env.NEXT_DEPLOYMENT_ID || process.env.RENDER_GIT_COMMIT || undefined,
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }]
+    return [
+      {
+        source: '/:path*',
+        headers: allowIndexing ? securityHeaders : [...securityHeaders, { key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
+    ]
   },
 }
 
