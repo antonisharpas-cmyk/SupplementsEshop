@@ -476,17 +476,22 @@ export async function importLines(rows: Rows): Promise<ImportedLine[]> {
     const price = parseNumber(r[cols.price])
     const free = cols.free >= 0 ? parseNumber(r[cols.free]) : 0
     const v = bySku.get(key(sku))
+    /* Free units only (the supplier's gifts): no paid quantity and no price,
+       so they come in at no cost. */
+    const freeOnly = (!Number.isFinite(qty) || qty <= 0) && Number.isFinite(free) && free > 0
     const line: ImportedLine = {
       row: i + (hasHeader ? 2 : 1),
       variantId: v?.id ?? null,
       sku,
       label: v ? variantLabel(v) : sku,
-      quantity: Number.isFinite(qty) ? Math.round(qty) : 0,
+      quantity: Number.isFinite(qty) && qty > 0 ? Math.round(qty) : 0,
       freeQuantity: Number.isFinite(free) ? Math.max(0, Math.round(free)) : 0,
-      unitNetCents: Number.isFinite(price) ? Math.round(price * 100) : 0,
+      unitNetCents: !freeOnly && Number.isFinite(price) ? Math.round(price * 100) : 0,
     }
     if (!v) line.problem = sku ? `No product with code ${sku}. Save it as the supplier code on the product, then try again.` : 'No code'
-    else if (!Number.isFinite(qty) || qty <= 0) line.problem = 'No quantity'
+    else if (freeOnly) {
+      /* Fine as it is. */
+    } else if (!Number.isFinite(qty) || qty <= 0) line.problem = 'No quantity'
     else if (!Number.isFinite(price)) line.problem = 'No price'
     return line
   })
