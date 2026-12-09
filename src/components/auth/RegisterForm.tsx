@@ -62,6 +62,11 @@ export function RegisterForm({ locale }: { locale: Locale }) {
   /* When the current code stops working, by this browser's clock. */
   const [expiresAt, setExpiresAt] = useState<number | null>(null)
   const [now, setNow] = useState(() => Date.now())
+  /* "Wrong email? Change it" on the code screen. */
+  const [fixing, setFixing] = useState(false)
+  const [newEmail, setNewEmail] = useState('')
+  /* The email already has an account: say so, with a link to sign in. */
+  const [hasAccount, setHasAccount] = useState(false)
 
   useEffect(() => {
     if (step !== 'code') return
@@ -98,14 +103,17 @@ export function RegisterForm({ locale }: { locale: Locale }) {
       })
       const data = (await res.json()) as {
         ok?: boolean
+        error?: string
         message?: string
         fields?: unknown
         retryAfter?: number
         ttlSeconds?: number
       }
 
+      setHasAccount(data.error === 'EMAIL_TAKEN')
       if (!res.ok || !data.ok) {
-        if (data.fields) setFields(flattenFieldErrors(data.fields))
+        if (data.error === 'EMAIL_TAKEN') setFields({ email: t('auth.emailHasAccount') })
+        else if (data.fields) setFields(flattenFieldErrors(data.fields))
         else setError(data.message ?? t('err.generic'))
         setBusy(false)
         return
@@ -184,6 +192,54 @@ export function RegisterForm({ locale }: { locale: Locale }) {
     }
   }
 
+  /* Wrong email: send a new code to the corrected address without leaving
+     the page. The server cancels the code sent to the wrong one. */
+  async function changeEmail(e: React.FormEvent) {
+    e.preventDefault()
+    const email = newEmail.trim()
+    if (!email || busy) return
+    if (email.toLowerCase() === form.email.toLowerCase()) {
+      setFixing(false)
+      return
+    }
+    setBusy(true)
+    setError(null)
+    setNotice(null)
+    setHasAccount(false)
+    setFields({})
+    try {
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...form, email, previousEmail: form.email, locale }),
+      })
+      const data = (await res.json()) as { ok?: boolean; error?: string; message?: string; fields?: unknown; retryAfter?: number; ttlSeconds?: number }
+      if (!res.ok || !data.ok) {
+        if (data.error === 'EMAIL_TAKEN') setHasAccount(true)
+        else if (data.fields) setFields(flattenFieldErrors(data.fields))
+        else setError(data.message ?? t('err.generic'))
+        return
+      }
+      setForm((f) => ({ ...f, email }))
+      setFixing(false)
+      setCode('')
+      setNotice(t('auth.codeSentTo', { email }))
+      setResendIn(60)
+      setExpiresAt(clockNow() + (data.ttlSeconds ?? 600) * 1000)
+      setNow(clockNow())
+    } catch {
+      setError(t('err.network'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const signInLink = (
+    <Link href={`${base}/sign-in`} className="font-medium text-ink underline hover:no-underline">
+      {t('auth.signIn')}
+    </Link>
+  )
+
   /* ------------------------------------------------------------- step two -- */
   if (step === 'code') {
     const left = expiresAt ? Math.max(0, Math.ceil((expiresAt - now) / 1000)) : null
@@ -191,6 +247,56 @@ export function RegisterForm({ locale }: { locale: Locale }) {
     const mmss = left === null ? '' : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`
     return (
       <AuthCard title={t('auth.verifyTitle')} sub={t('auth.verifyBody', { email: form.email })}>
+        <div className="mb-5 text-sm">
+          {!fixing ? (
+            <p className="text-muted">
+              {t('auth.wrongEmail')}{' '}
+              <button
+                type="button"
+                className="font-medium text-ink underline hover:no-underline"
+                onClick={() => {
+                  setNewEmail(form.email)
+                  setFixing(true)
+                  setHasAccount(false)
+                  setFields({})
+                }}
+              >
+                {t('auth.changeIt')}
+              </button>
+            </p>
+          ) : (
+            <form onSubmit={changeEmail} className="space-y-3 rounded-2xl border border-line p-4" noValidate>
+              <Field
+                label={t('auth.correctEmail')}
+                name="newEmail"
+                type="email"
+                autoComplete="email"
+                required
+                autoFocus
+                value={newEmail}
+                onChange={(e) => {
+                  setNewEmail(e.target.value)
+                  if (hasAccount) setHasAccount(false)
+                }}
+                error={fields.email}
+              />
+              {hasAccount && (
+                <p className="text-sm text-sale" role="alert">
+                  {t('auth.emailHasAccount')} {signInLink}
+                </p>
+              )}
+              <div className="flex items-center gap-4">
+                <button type="submit" disabled={busy || !newEmail.trim()} className={button.primary}>
+                  {busy ? '…' : t('auth.sendCode')}
+                </button>
+                <button type="button" className="text-muted underline hover:text-ink" onClick={() => setFixing(false)}>
+                  {t('auth.cancel')}
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+
         <form onSubmit={submitCode} className="space-y-5" noValidate>
           <FormError>{expired ? null : error}</FormError>
 
@@ -279,9 +385,13 @@ export function RegisterForm({ locale }: { locale: Locale }) {
           autoComplete="email"
           required
           value={form.email}
-          onChange={set('email')}
+          onChange={(e) => {
+            set('email')(e)
+            if (hasAccount) setHasAccount(false)
+          }}
           error={fields.email}
         />
+        {hasAccount && <p className="-mt-3 text-sm">{signInLink}</p>}
 
         <PhoneInput
           locale={locale}

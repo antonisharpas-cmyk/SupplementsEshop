@@ -169,7 +169,9 @@ export type RegisterInput = z.infer<typeof registerSchema>
  *  second time. Checked here as well as in the browser — a request that skips
  *  the form still has to match. */
 export const registerRequestSchema = registerSchema
-  .extend({ confirmPassword: z.string().max(200) })
+  /* previousEmail: set when the customer corrects a mistyped email on the
+     code screen, so the code sent to the wrong address stops working. */
+  .extend({ confirmPassword: z.string().max(200), previousEmail: emailSchema.optional() })
   .refine((d) => d.password === d.confirmPassword, {
     path: ['confirmPassword'],
     message: 'The passwords don’t match.',

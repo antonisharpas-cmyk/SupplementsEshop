@@ -18,6 +18,7 @@ import {
   issuePasswordResetOtp,
   issueRegistrationOtp,
   verifyOtp,
+  withdrawMistypedRegistration,
 } from '../otp'
 import {
   AccountError,
@@ -176,33 +177,38 @@ describe('registration requires a verified code', () => {
 /* ========================================================================== */
 
 describe('duplicate accounts are refused', () => {
-  /* Anti-enumeration: a registered address is not refused out loud. It gets
-     the same answer a new one does, an email telling the owner, and an OTP
-     row that no code can ever complete. */
+  /* A registered address is refused openly: the customer is told to sign in
+     instead (a choice made for the shop, see issueRegistrationOtp). */
   const pastCooldown = () =>
     db.update(otpCodes).set({ createdAt: new Date(Date.now() - 5 * 60_000) })
 
-  it('does not create a second account for the same email — and does not say so', async () => {
+  it('does not create a second account for the same email, and says to sign in', async () => {
     await register()
     await pastCooldown()
-    const again = await issueRegistrationOtp(registerSchema.parse({ ...BASE, phone: '99000001' }))
-    expect(again.code).toBeNull()
-    expect(again.existingAccount?.firstName).toBe(BASE.firstName)
-    expect(again.expiresAt).toBeInstanceOf(Date)
-    /* No six-digit code opens the decoy. */
-    await expect(completeRegistration(BASE.email, '123456')).rejects.toBeTruthy()
+    await expect(issueRegistrationOtp(registerSchema.parse({ ...BASE, phone: '99000001' }))).rejects.toMatchObject({ code: 'EMAIL_TAKEN' })
     expect(await db.select().from(users)).toHaveLength(1)
   })
 
   it('treats the same email in different case as the same account', async () => {
     await register()
     await pastCooldown()
-    const again = await issueRegistrationOtp(
-      registerSchema.parse({ ...BASE, email: 'ELENA@Example.COM', phone: '99000002' }),
-    )
-    expect(again.code).toBeNull()
-    expect(again.existingAccount).toBeDefined()
+    await expect(
+      issueRegistrationOtp(registerSchema.parse({ ...BASE, email: 'ELENA@Example.COM', phone: '99000002' })),
+    ).rejects.toMatchObject({ code: 'EMAIL_TAKEN' })
     expect(await db.select().from(users)).toHaveLength(1)
+  })
+
+  it('a corrected email cancels the code sent to the mistyped address', async () => {
+    const wrong = registerSchema.parse({ ...BASE, email: 'elena@gmial.com' })
+    const oldCode = (await issueRegistrationOtp(wrong)).code!
+    /* Someone else's password cannot cancel it. */
+    await withdrawMistypedRegistration('elena@gmial.com', 'not the same password')
+    /* The customer, with the same password, corrects the address. */
+    await withdrawMistypedRegistration('elena@gmial.com', BASE.password)
+    const newCode = (await issueRegistrationOtp(registerSchema.parse(BASE))).code!
+    await expect(completeRegistration('elena@gmial.com', oldCode)).rejects.toBeTruthy()
+    const done = await completeRegistration(BASE.email, newCode)
+    expect(done.user.email).toBe(BASE.email)
   })
 
   it('refuses a second registration with the same phone in another format', async () => {

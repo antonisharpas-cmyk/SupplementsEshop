@@ -1,11 +1,11 @@
 /* ============================================================================
  * Registration, step 1 — spec section 9.
  *
- * Takes the details, checks the phone is free, hashes the password, parks the
- * whole thing on a one-time code and emails the code. An email that already
- * has an account gets the same answer here — and a "you already have an
- * account" email instead of a code — so nobody can use this form to find out
- * who is registered. NO user row is
+ * Takes the details, checks the email and phone are free, hashes the
+ * password, parks the whole thing on a one-time code and emails the code.
+ * An email that already has an account is told so ("sign in instead").
+ * A corrected email from the code screen (previousEmail) first cancels the
+ * code sent to the mistyped address. NO user row is
  * created here: an unverified signup leaves nothing behind but an OTP row that
  * expires in ten minutes.
  *
@@ -14,7 +14,7 @@
  * ========================================================================== */
 
 import { z } from 'zod'
-import { OtpError, OTP_TTL_SECONDS, issueRegistrationOtp, withdrawLatestOtp } from '@/lib/auth/otp'
+import { OtpError, OTP_TTL_SECONDS, issueRegistrationOtp, withdrawLatestOtp, withdrawMistypedRegistration } from '@/lib/auth/otp'
 import { getTranslator } from '@/i18n/messages'
 import { asEmailLocale } from '@/lib/mailer'
 import { sendTemplate } from '@/lib/mailer'
@@ -45,25 +45,21 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { confirmPassword: _confirm, ...details } = parsed.data
+    const { confirmPassword: _confirm, previousEmail, ...details } = parsed.data
     void _confirm
-    const { code, expiresAt, existingAccount } = await issueRegistrationOtp(details)
+    /* Wrong email corrected on the code screen: the old code stops working. */
+    if (previousEmail && previousEmail.toLowerCase() !== details.email.toLowerCase()) {
+      await withdrawMistypedRegistration(previousEmail, details.password)
+    }
+    const { code, expiresAt } = await issueRegistrationOtp(details)
 
-    /* In development EMAIL_PROVIDER=console prints the code to the terminal —
-       that is how you finish a signup without a mail service configured.
-       An address that already has an account is told so by email; the
-       response below is identical either way. */
-    const sent = existingAccount
-      ? await sendTemplate('auth_existing_account', {
-          to: parsed.data.email,
-          locale: existingAccount.locale,
-          vars: { customer_name: existingAccount.firstName },
-        })
-      : await sendTemplate('auth_verification', {
-          to: parsed.data.email,
-          locale: parsed.data.locale,
-          vars: { code: code!, minutes: Math.round(OTP_TTL_SECONDS / 60), customer_name: parsed.data.firstName },
-        })
+    /* In development EMAIL_PROVIDER=console prints the code to the terminal,
+       which is how you finish a signup without a mail service configured. */
+    const sent = await sendTemplate('auth_verification', {
+      to: parsed.data.email,
+      locale: parsed.data.locale,
+      vars: { code, minutes: Math.round(OTP_TTL_SECONDS / 60), customer_name: parsed.data.firstName },
+    })
 
     /* Never say "check your inbox" when nothing was sent. On the live site an
        email that did not go (no email service set, or the service refused)
@@ -85,8 +81,8 @@ export async function POST(request: Request) {
     })
   } catch (err) {
     if (err instanceof OtpError) {
-      /* PHONE_TAKEN / RATE_LIMITED / COOLDOWN — each already carries a
-         message a customer can act on. */
+      /* EMAIL_TAKEN / PHONE_TAKEN / RATE_LIMITED / COOLDOWN, each already
+         carries a message a customer can act on. */
       const status = err.code === 'RATE_LIMITED' || err.code === 'COOLDOWN' ? 429 : 409
       return json(
         { ok: false, error: err.code, message: err.message, retryAfter: err.retryAfterSeconds },
