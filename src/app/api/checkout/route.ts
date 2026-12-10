@@ -13,6 +13,8 @@ import { CheckoutError, placeOrder } from '@/lib/orders'
 import { emailSchema, localeSchema, nameSchema, phoneSchema, uuidSchema, cyCountrySchema, cyPostalCodeSchema } from '@/lib/validation'
 import { clientKey, hitAll } from '@/lib/rate-limit'
 import { fail, json, readJson } from '@/lib/api'
+import { spamReason } from '@/lib/antispam'
+import { getTranslator } from '@/i18n/messages'
 
 const address = z.object({
   recipientName: z.string().trim().min(2, 'Enter the name for the delivery.').max(160),
@@ -65,6 +67,11 @@ export async function POST(request: Request) {
   if ('response' in body) return body.response
 
   const [user, token] = await Promise.all([getCurrentUser(), readCartToken()])
+  /* A guest needs the page code from the checkout page (bots placing fake
+     pay on delivery orders); a signed in customer is trusted. */
+  if (spamReason(request, 'api/checkout', { trusted: Boolean(user), name: `${body.data.firstName} ${body.data.lastName}` })) {
+    return fail(400, 'TRY_AGAIN', getTranslator(body.data.locale)('err.tryAgain'))
+  }
   if (!user && !token) return fail(409, 'EMPTY_CART', 'Your bag is empty.')
   const cartId = await getOrCreateCart({ userId: user?.id ?? null, anonymousToken: token })
 

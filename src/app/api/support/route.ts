@@ -12,6 +12,7 @@ import { z } from 'zod'
 import { customerView, startConversation } from '@/lib/support'
 import { currentActor, ensureGuestToken, json, supportErrorResponse } from '@/lib/support-http'
 import { clientKey, hit } from '@/lib/rate-limit'
+import { spamReason } from '@/lib/antispam'
 
 export async function GET(request: Request) {
   const url = new URL(request.url)
@@ -48,6 +49,16 @@ export async function POST(request: Request) {
   if (!parsed.success) return json({ ok: false, error: 'INVALID_INPUT' }, 422)
   /* Honeypot filled — a bot. Look successful, create nothing. */
   if (parsed.data.website) return json({ ok: true, conversationId: null })
+  /* No page code, too fast, spam links, or the same message twice: a bot. */
+  if (
+    spamReason(request, 'api/support', {
+      name: parsed.data.name,
+      message: parsed.data.message,
+      repeatEmail: parsed.data.email,
+    })
+  ) {
+    return json({ ok: true, conversationId: null })
+  }
 
   try {
     const base = await currentActor()

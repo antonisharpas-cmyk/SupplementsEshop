@@ -18,6 +18,7 @@ import { PhoneInput } from '@/components/PhoneInput'
 import { button } from '@/components/ui'
 import { announceBagCount } from '@/lib/bag-events'
 import { BoxNowPicker, type Locker } from '@/components/BoxNowPicker'
+import { useFormToken } from '@/lib/use-form-token'
 
 type Address = {
   id: string
@@ -99,6 +100,8 @@ export function CheckoutForm(props: {
       currency: totals.currency,
     }).format(c / 100)
 
+  /* The page code that tells people from bots (lib/antispam.ts). */
+  const formHeaders = useFormToken()
   const [contact, setContact] = useState({
     email: props.profile?.email ?? '',
     phone: props.profile?.phone ?? '',
@@ -187,7 +190,7 @@ export function CheckoutForm(props: {
     try {
       const res = await fetch('/api/checkout', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: formHeaders(),
         body: JSON.stringify({
           ...contact,
           deliveryOptionId: optionId,

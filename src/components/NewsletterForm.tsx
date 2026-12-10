@@ -16,6 +16,7 @@ import Link from 'next/link'
 import { useId, useState } from 'react'
 import type { Locale } from '@/config/brand'
 import { getTranslator } from '@/i18n/messages'
+import { useFormToken } from '@/lib/use-form-token'
 
 type State = 'idle' | 'sending' | 'done'
 
@@ -31,6 +32,8 @@ export function NewsletterForm({
 }) {
   const t = getTranslator(locale)
   const id = useId()
+  /* The page code that tells people from bots (lib/antispam.ts). */
+  const formHeaders = useFormToken()
   const [email, setEmail] = useState('')
   const [firstName, setFirstName] = useState('')
   const [consent, setConsent] = useState(false)
@@ -55,7 +58,7 @@ export function NewsletterForm({
     try {
       const res = await fetch('/api/newsletter', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: formHeaders(),
         body: JSON.stringify({ email: email.trim(), firstName: firstName.trim() || null, consent, locale, source, website }),
       })
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string }

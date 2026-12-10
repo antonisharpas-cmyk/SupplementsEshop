@@ -20,6 +20,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import type { Locale } from '@/config/brand'
 import { getTranslator } from '@/i18n/messages'
+import { useFormToken } from '@/lib/use-form-token'
 
 type Message = {
   id: string
@@ -66,6 +67,8 @@ export function SupportWidget({ locale, brand }: { locale: Locale; brand: string
   const t = getTranslator(locale)
   const title = t('support.title', { brand })
 
+  /* The page code that tells people from bots (lib/antispam.ts). */
+  const formHeaders = useFormToken()
   const [open, setOpen] = useState(false)
   const [view, setView] = useState<View | null>(null)
   const [unread, setUnread] = useState(false)
@@ -207,7 +210,7 @@ export function SupportWidget({ locale, brand }: { locale: Locale; brand: string
     try {
       const res = await fetch(starting ? '/api/support' : '/api/support/messages', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: formHeaders(),
         body: JSON.stringify(
           starting
             ? { name: name.trim() || null, email: email.trim() || null, message: body, locale, pageUrl: location.pathname + location.search, website }

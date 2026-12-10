@@ -8,12 +8,15 @@
 import { useState } from 'react'
 import { getTranslator } from '@/i18n/messages'
 import type { Locale } from '@/config/brand'
+import { useFormToken } from '@/lib/use-form-token'
 
 type Option = { id: string; size: string }
 
 export function NotifyMe({ locale, options, signedInEmail }: { locale: Locale; options: Option[]; signedInEmail?: string | null }) {
   const t = getTranslator(locale)
   const [chosen, setChosen] = useState<string>('')
+  /* The page code that tells people from bots (lib/antispam.ts). */
+  const formHeaders = useFormToken()
   const [email, setEmail] = useState(signedInEmail ?? '')
   const [website, setWebsite] = useState('')
   const [busy, setBusy] = useState(false)
@@ -31,7 +34,7 @@ export function NotifyMe({ locale, options, signedInEmail }: { locale: Locale; o
     try {
       const res = await fetch('/api/stock-alerts', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: formHeaders(),
         body: JSON.stringify({ variantId, locale, email, website }),
       })
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string }

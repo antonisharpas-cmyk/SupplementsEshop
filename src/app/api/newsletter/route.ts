@@ -12,6 +12,7 @@ import { emailSchema, localeSchema } from '@/lib/validation'
 import { NewsletterError, subscribe } from '@/lib/newsletter'
 import { getCurrentUser } from '@/lib/auth/session'
 import { clientKey, hit } from '@/lib/rate-limit'
+import { spamReason } from '@/lib/antispam'
 
 const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
@@ -48,6 +49,8 @@ export async function POST(request: Request) {
   }
   /* The honeypot was filled: a bot. Answer like a success, do nothing. */
   if (parsed.data.website) return json({ ok: true })
+  /* No page code, too fast, or a link in the name: a bot. The same "thank you". */
+  if (spamReason(request, 'api/newsletter', { minSeconds: 2, name: parsed.data.firstName })) return json({ ok: true })
 
   const perAddress = hit(`news:email:${parsed.data.email.toLowerCase()}`, 3, 60 * 60)
   if (!perAddress.ok) return json({ ok: false, error: 'RATE_LIMITED', retryAfter: perAddress.retryAfterSeconds }, 429)

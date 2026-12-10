@@ -12,6 +12,7 @@ import { emailSchema, localeSchema } from '@/lib/validation'
 import { getCurrentUser } from '@/lib/auth/session'
 import { clientKey, hit } from '@/lib/rate-limit'
 import { requestStockAlert, StockAlertError } from '@/lib/stock-alerts'
+import { spamReason } from '@/lib/antispam'
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
 
@@ -38,6 +39,8 @@ export async function POST(request: Request) {
   if (parsed.data.website) return json({ ok: true })
 
   const user = await getCurrentUser()
+  /* A signed in customer is trusted; a guest needs the page code. */
+  if (spamReason(request, 'api/stock-alerts', { minSeconds: 2, trusted: Boolean(user) })) return json({ ok: true })
   const email = parsed.data.email ?? user?.email
   if (!email) return json({ ok: false, error: 'INVALID_INPUT' }, 422)
 

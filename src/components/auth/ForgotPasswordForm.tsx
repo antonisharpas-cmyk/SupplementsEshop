@@ -10,11 +10,14 @@ import { getTranslator } from '@/i18n/messages'
 import { AuthCard, Field, FormError } from './Field'
 import { PasswordField } from './PasswordField'
 import { button } from '@/components/ui'
+import { useFormToken } from '@/lib/use-form-token'
 
 export function ForgotPasswordForm({ locale }: { locale: Locale }) {
   const t = getTranslator(locale)
   const base = `/${locale}`
   const [step, setStep] = useState<'email' | 'code' | 'done'>('email')
+  /* The page code that tells people from bots (lib/antispam.ts). */
+  const formHeaders = useFormToken()
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [password, setPassword] = useState('')
@@ -23,7 +26,7 @@ export function ForgotPasswordForm({ locale }: { locale: Locale }) {
   const [busy, setBusy] = useState(false)
 
   async function post(url: string, body: unknown) {
-    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    const res = await fetch(url, { method: 'POST', headers: formHeaders(), body: JSON.stringify(body) })
     return { res, data: (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string; fields?: Record<string, string> } }
   }
 

@@ -6,6 +6,7 @@ import { sendPasswordResetEmail } from '@/lib/auth/account'
 import { requestPasswordResetSchema } from '@/lib/validation'
 import { clientKey, hit } from '@/lib/rate-limit'
 import { fail, json, readJson } from '@/lib/api'
+import { spamReason } from '@/lib/antispam'
 
 export async function POST(request: Request) {
   if (!hit(`reset:${clientKey(request)}`, 5, 15 * 60).ok) {
@@ -13,6 +14,8 @@ export async function POST(request: Request) {
   }
   const body = await readJson(request, requestPasswordResetSchema)
   if ('response' in body) return body.response
+  /* A bot: the same answer as always, and no email. */
+  if (spamReason(request, 'api/auth/password-reset', { minSeconds: 2 })) return json({ ok: true })
   try {
     const issued = await issuePasswordResetOtp(body.data.email)
     if (issued) await sendPasswordResetEmail(body.data.email, issued.code, OTP_TTL_SECONDS)

@@ -20,6 +20,7 @@ import { asEmailLocale } from '@/lib/mailer'
 import { sendTemplate } from '@/lib/mailer'
 import { registerRequestSchema } from '@/lib/validation'
 import { clientKey, hitAll } from '@/lib/rate-limit'
+import { spamReason } from '@/lib/antispam'
 
 const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
@@ -42,6 +43,13 @@ export async function POST(request: Request) {
     /* Field-level messages, so the form can put each one next to its input. */
     const tree = z.treeifyError(parsed.error)
     return json({ ok: false, error: 'INVALID_INPUT', fields: tree }, 422)
+  }
+
+  /* No page code, too fast, or a link in the name. A person who was simply
+     very quick sees a message and tries again; nothing is sent. */
+  if (spamReason(request, 'api/auth/register', { minSeconds: 2, name: `${parsed.data.firstName} ${parsed.data.lastName}` })) {
+    const t = getTranslator(asEmailLocale(parsed.data.locale))
+    return json({ ok: false, error: 'TRY_AGAIN', message: t('err.tryAgain') }, 400)
   }
 
   try {

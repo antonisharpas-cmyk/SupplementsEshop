@@ -20,6 +20,7 @@ import { OtpInput } from './OtpInput'
 import { PasswordField } from './PasswordField'
 import { button } from '@/components/ui'
 import { PhoneInput } from '@/components/PhoneInput'
+import { useFormToken } from '@/lib/use-form-token'
 
 type FieldErrors = Record<string, string | undefined>
 
@@ -43,6 +44,8 @@ export function RegisterForm({ locale }: { locale: Locale }) {
   const base = `/${locale}`
 
   const [step, setStep] = useState<'details' | 'code'>('details')
+  /* The page code that tells people from bots (lib/antispam.ts). */
+  const formHeaders = useFormToken()
   const [form, setForm] = useState({
     firstName: '',
     lastName: '',
@@ -98,7 +101,7 @@ export function RegisterForm({ locale }: { locale: Locale }) {
     try {
       const res = await fetch('/api/auth/register', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: formHeaders(),
         body: JSON.stringify({ ...form, locale }),
       })
       const data = (await res.json()) as {
@@ -173,7 +176,7 @@ export function RegisterForm({ locale }: { locale: Locale }) {
     try {
       const res = await fetch('/api/auth/register', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: formHeaders(),
         body: JSON.stringify({ ...form, locale }),
       })
       const data = (await res.json()) as { ok?: boolean; message?: string; retryAfter?: number; ttlSeconds?: number }
@@ -210,7 +213,7 @@ export function RegisterForm({ locale }: { locale: Locale }) {
     try {
       const res = await fetch('/api/auth/register', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: formHeaders(),
         body: JSON.stringify({ ...form, email, previousEmail: form.email, locale }),
       })
       const data = (await res.json()) as { ok?: boolean; error?: string; message?: string; fields?: unknown; retryAfter?: number; ttlSeconds?: number }
