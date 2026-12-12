@@ -1,21 +1,20 @@
 'use client'
 
-/* The bag link in the header, with a live item count.
+/* The header icons, and the bag with a live item count.
  *
- * It starts from the count the server rendered, then follows `bag:count`
- * events (lib/bag-events.ts) sent by Add to bag and the bag page as soon as
- * the server confirms a change. A fresh server render (navigation, refresh)
- * also resets it, so it can never drift from the real bag for long. */
+ * The count starts from the number the server rendered, then follows
+ * `bag:count` events (lib/bag-events.ts) sent by Add to bag and the bag as
+ * soon as the server confirms a change. A fresh server render (navigation,
+ * refresh) also resets it, so it can never drift from the real bag for long. */
 
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
 import type { Locale } from '@/config/brand'
 import { getTranslator } from '@/i18n/messages'
-import { BAG_EVENT } from '@/lib/bag-events'
+import { BAG_EVENT, openBag } from '@/lib/bag-events'
 
-export function HeaderBag({ locale, initialCount }: { locale: Locale; initialCount: number }) {
-  const t = getTranslator(locale)
-  const label = (n: number) => t('nav.bagCount', { n })
+/** The live bag count: starts from the server's number, then follows the
+ *  `bag:count` events. Shared by the header bag and the phone's bottom bar. */
+export function useBagCount(initialCount: number) {
   const [count, setCount] = useState(initialCount)
   const [seen, setSeen] = useState(initialCount)
   /* A new server count wins (adjusting state during render, not in an effect). */
@@ -32,13 +31,26 @@ export function HeaderBag({ locale, initialCount }: { locale: Locale; initialCou
     window.addEventListener(BAG_EVENT, on)
     return () => window.removeEventListener(BAG_EVENT, on)
   }, [])
+  return count
+}
+
+/** The bag in the header: opens the sliding bag, never a new page. On a phone
+ *  it lives in the bottom bar instead (MobileTabBar). */
+export function HeaderBag({ locale, initialCount, className = '' }: { locale: Locale; initialCount: number; className?: string }) {
+  const t = getTranslator(locale)
+  const count = useBagCount(initialCount)
+  const label = t('nav.bagCount', { n: count })
 
   return (
-    <Link
+    <a
       href={`/${locale}/cart`}
-      aria-label={label(count)}
-      title={label(count)}
-      className="relative grid h-9 w-9 place-items-center hover:text-ink-soft sm:h-10 sm:w-10"
+      onClick={(e) => {
+        e.preventDefault()
+        openBag()
+      }}
+      aria-label={label}
+      title={label}
+      className={`relative grid h-9 w-9 place-items-center hover:text-ink-soft sm:h-10 sm:w-10 ${className}`}
     >
       <BagIcon />
       {count > 0 && (
@@ -49,7 +61,19 @@ export function HeaderBag({ locale, initialCount }: { locale: Locale; initialCou
           {count > 99 ? '99+' : count}
         </span>
       )}
-    </Link>
+    </a>
+  )
+}
+
+/** A parcel with a magnifying glass: Track my order. */
+export function TrackIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-[22px] w-[22px]" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+      <path d="M20 10.5V7.5L12 3.5 4 7.5v9l8 4 1.5-.75" strokeLinejoin="round" />
+      <path d="M4 7.5l8 4 8-4M12 11.5v9" strokeLinejoin="round" />
+      <circle cx="17.25" cy="16.75" r="2.75" />
+      <path d="M19.25 18.75 21 20.5" strokeLinecap="round" />
+    </svg>
   )
 }
 

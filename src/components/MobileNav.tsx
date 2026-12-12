@@ -3,9 +3,7 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import Link from 'next/link'
-import { LocaleLink } from './LocaleLink'
 import type { Locale } from '@/config/brand'
-import { LOCALES, LOCALE_LABELS } from '@/config/brand'
 import type { CategoryNode } from '@/lib/catalog'
 import { tField as tr } from '@/i18n/field'
 import { getTranslator } from '@/i18n/messages'
@@ -120,30 +118,15 @@ export function MobileNav({ locale, categories }: { locale: Locale; categories: 
                   <Link href={`${base}/new`} onClick={() => setOpen(false)} className="block py-1.5 text-sm">
                     {t('new.title')}
                   </Link>
+                  <Link href={`${base}/track`} onClick={() => setOpen(false)} className="block py-1.5 text-sm">
+                    {t('footer.trackOrder')}
+                  </Link>
                   <Link href={`${base}/contact`} onClick={() => setOpen(false)} className="block py-1.5 text-sm">
                     {t('help.title')}
                   </Link>
                 </div>
               </nav>
 
-              <div className="border-t border-line px-5 py-4">
-                <p className="label mb-2 text-muted">Language</p>
-                <div className="flex gap-2">
-                  {LOCALES.map((code) => (
-                    <LocaleLink
-                      key={code}
-                      code={code}
-                      hrefLang={code}
-                      onClick={() => setOpen(false)}
-                      className={`border px-3 py-1.5 text-xs ${
-                        code === locale ? 'border-ink' : 'border-line text-muted'
-                      }`}
-                    >
-                      {LOCALE_LABELS[code]}
-                    </LocaleLink>
-                  ))}
-                </div>
-              </div>
             </div>
           </div>,
           document.body,

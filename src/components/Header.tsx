@@ -8,13 +8,15 @@ import { t as tr } from '@/lib/catalog'
 import type { CategoryNode } from '@/lib/catalog'
 import { SearchBox } from './SearchBox'
 import { MobileNav } from './MobileNav'
+import { LanguageMenu } from './LanguageMenu'
 import { HeaderBag, UserIcon } from './HeaderIcons'
 
-/* Server component. The interactive pieces — search, the bag count and the
+/* Server component. The interactive pieces, search, the bag count and the
    mobile drawer, are small client components.
 
-   Desktop:  Logo · Shop (the category menu) · Search · Account · Bag
-   Mobile:   Logo · Search · Account · Bag · Menu */
+   Desktop:  Logo · Shop (the category menu) · Search · Help · Language · Account · Bag
+   Phone:    Logo · Search · Language · Menu, with Account, Bag and Track order
+             in the bar along the bottom (MobileTabBar). */
 
 export function Header({
   locale,
@@ -139,22 +141,8 @@ export function Header({
             {t('nav.help')}
           </Link>
 
-          {/* language switcher — a plain form so it works without JS */}
-          <div className="hidden items-center gap-1 sm:flex" role="group" aria-label={t('nav.language')}>
-            {LOCALES.map((code) => (
-              <LocaleLink
-                key={code}
-                code={code}
-                hrefLang={code}
-                aria-current={code === locale ? 'true' : undefined}
-                className={`px-2 py-1 text-[11px] font-semibold uppercase ${
-                  code === locale ? 'text-accent underline' : 'text-muted hover:text-ink'
-                }`}
-              >
-                {code === 'el' ? 'ΕΛ' : code.toUpperCase()}
-              </LocaleLink>
-            ))}
-          </div>
+          {/* language switcher, top right on every screen: a small drop down list */}
+          <LanguageMenu locale={locale} label={t('nav.language')} />
 
           {staff ? (
             <StaffMenu locale={locale} name={staff.name} />
@@ -163,7 +151,7 @@ export function Header({
               href={signedIn ? `${base}/account` : `${base}/sign-in`}
               aria-label={signedIn ? t('nav.account') : t('auth.signIn')}
               title={signedIn ? t('nav.account') : t('auth.signIn')}
-              className="relative grid h-9 w-9 place-items-center hover:text-ink-soft sm:h-10 sm:w-10"
+              className="relative hidden h-9 w-9 place-items-center hover:text-ink-soft sm:h-10 sm:w-10 md:grid"
             >
               <UserIcon />
               {signedIn && <span aria-hidden className="absolute bottom-2 right-2 h-1.5 w-1.5 rounded-full bg-accent" />}
@@ -171,7 +159,7 @@ export function Header({
           )}
 
           {/* Owners do not shop: no bag for an admin account. */}
-          {!staff && <HeaderBag locale={locale} initialCount={cartCount} />}
+          {!staff && <HeaderBag locale={locale} initialCount={cartCount} className="hidden! md:grid!" />}
 
           <MobileNav locale={locale} categories={categories} />
         </div>
@@ -188,8 +176,7 @@ export function Footer({ locale }: { locale: Locale }) {
     {
       title: t('footer.help'),
       links: [
-        /* Order tracking and terms join this list when those pages exist —
-           a footer link to a 404 is worse than no link. */
+        [t('footer.trackOrder'), `${base}/track`],
         [t('footer.contact'), `${base}/contact`],
         [t('footer.delivery'), `${base}/contact#delivery`],
         [t('footer.returns'), `${base}/contact#returns`],
@@ -207,7 +194,7 @@ export function Footer({ locale }: { locale: Locale }) {
   return (
     /* The bottom padding on a phone keeps the Customer Service button off the
        last lines, on any screen, in the footer's own colour rather than a black band. */
-    <footer className="mt-20 border-t border-line bg-paper-2 pb-20">
+    <footer className="mt-20 border-t border-line bg-paper-2 pb-36 md:pb-20">
       {/* On a phone: the brand block across the top, then Help and About side
           by side, then the legal lines and the credit, all left aligned except
           the credit, which sits centred at the very bottom. */}

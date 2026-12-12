@@ -19,6 +19,8 @@ import { WishlistProvider } from '@/components/WishlistProvider'
 import { Footer, Header } from '@/components/Header'
 import { SupportWidget } from '@/components/SupportWidget'
 import { LiveRefresh } from '@/components/LiveRefresh'
+import { BagDrawer } from '@/components/BagDrawer'
+import { MobileTabBar } from '@/components/MobileTabBar'
 
 /* The brand is written in capitals everywhere, sentences included. */
 const serviceBrand = BRAND.name
@@ -136,6 +138,14 @@ export default async function LocaleLayout({
         <Footer locale={locale} />
 
         <SupportWidget locale={locale} brand={serviceBrand} />
+        {/* The sliding bag, and on a phone the bar along the bottom. Owners
+            and support do not shop, so neither shows for them. */}
+        {!(user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN') && (
+          <>
+            <BagDrawer locale={locale} />
+            <MobileTabBar locale={locale} initialCount={cartCount} signedIn={Boolean(user)} />
+          </>
+        )}
         <LiveRefresh />
       </body>
     </html>

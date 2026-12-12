@@ -259,7 +259,7 @@ export function SupportWidget({ locale, brand }: { locale: Locale; brand: string
           type="button"
           onClick={() => show()}
           aria-label={unread ? `${t('support.open')}, ${t('support.newReply')}` : t('support.open')}
-          className="fixed bottom-4 right-4 z-40 flex h-12 items-center gap-2.5 rounded-full bg-gold pl-3.5 pr-3.5 text-paper shadow-lg transition-transform hover:-translate-y-0.5 sm:bottom-6 sm:right-6 sm:pr-5"
+          className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-40 flex h-12 items-center gap-2.5 rounded-full bg-gold pl-3.5 pr-3.5 text-paper shadow-lg transition-transform hover:-translate-y-0.5 sm:right-6 sm:pr-5 md:bottom-6"
           style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
         >
           <ChatIcon />

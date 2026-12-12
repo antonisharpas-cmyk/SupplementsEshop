@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation'
 import type { Locale } from '@/config/brand'
 import { getTranslator } from '@/i18n/messages'
 import { button } from '@/components/ui'
-import { announceBagCount } from '@/lib/bag-events'
+import { announceBagCount, openBag } from '@/lib/bag-events'
 
 export function OrderActions({
   locale,
@@ -61,7 +61,8 @@ export function OrderActions({
     announceBagCount(data.cartCount)
     const missed = data.missed?.length ? ` ${t('ord.reorderMissed', { items: data.missed.join(', ') })}` : ''
     setNote({ tone: 'ok', text: `${t('ord.reordered')}${missed}` })
-    if ((data.added ?? 0) > 0) router.push(`/${locale}/cart`)
+    /* The bag slides in over the order, no new page. */
+    if ((data.added ?? 0) > 0) openBag()
   }
 
   if (!canPay && !canCancel && !canReorder) return null

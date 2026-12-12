@@ -10,3 +10,13 @@ export function announceBagCount(count: unknown) {
   if (typeof count !== 'number' || !Number.isFinite(count) || count < 0) return
   window.dispatchEvent(new CustomEvent(BAG_EVENT, { detail: { count: Math.floor(count) } }))
 }
+
+/* Opening the bag: the header bag, the phone's bottom bar and Add to bag all
+   open the same sliding bag (components/BagDrawer.tsx) instead of leaving
+   the page. */
+export const BAG_OPEN_EVENT = 'bag:open'
+
+export function openBag() {
+  if (typeof window === 'undefined') return
+  window.dispatchEvent(new Event(BAG_OPEN_EVENT))
+}
